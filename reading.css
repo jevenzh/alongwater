@@ -1,0 +1,18 @@
+/* 小赖字体 Regular v3.126, subset for the textbook. */
+@font-face {
+  font-family: "Alongwater Notes";
+  src: url("fonts/alongwater-notes.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+p, figcaption, dd, .scene-note, .plate-head small,
+.pilot-exercise h3, .pilot-answers label, .pilot-answers button,
+.choices button, #practice .feedback, .field-notebook textarea {
+  font-family: "Alongwater Notes", "Xiaolai", sans-serif;
+  font-weight: 400;
+}
+
+p.pilot-feedback, p.pilot-hint, p.motion-caption, p.field-status {
+  font-weight: 400;
+}

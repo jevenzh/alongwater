@@ -1,0 +1,63 @@
+#book {
+  width: min(700px, 95vw);
+  max-height: 84vh;
+  max-height: 84dvh;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 3vw, 28px);
+}
+#book > form {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+#book h2 { margin-bottom: 16px; }
+#entries .atlas-volume {
+  padding: 0;
+  border-top: 1px solid #bfd0cb;
+  border-bottom: 0;
+}
+#entries summary { padding: 9px 6px; }
+#entries .atlas-volume > summary { font-size: 19px; }
+#entries .atlas-lesson {
+  padding: 0 0 0 10px;
+  margin-left: 10px;
+  border: 0;
+  border-left: 3px solid #a9cfc3;
+}
+#entries .atlas-lesson[open] { padding-bottom: 10px; }
+#entries .lesson-link { display: inline-block; margin: 0 0 8px 6px; color: #155c61; }
+#entries .atlas-card {
+  padding: 0 10px;
+  margin: 4px 0;
+  background: #f2f7f4;
+  border: 0;
+  border-radius: 6px;
+}
+#entries .atlas-card[open] { padding-bottom: 10px; }
+#entries .atlas-card p { margin: 0; padding: 3px 0 8px; }
+#entries figure { margin: 6px 0 0; }
+#entries figure img { display: block; width: 100%; height: auto; max-height: 280px; }
+#entries .atlas-legacy-art img { background: #225457; border-radius: 8px; }
+#entries figcaption { margin: 7px 0 0; }
+#entries .atlas-views { flex-wrap: wrap; font-size: 14px; }
+#entries .atlas-views select {
+  font: inherit;
+  max-width: 100%;
+  padding: 6px;
+  color: var(--ink);
+  border: 1px solid #9db6b0;
+  border-radius: 5px;
+  background: white;
+}
+#entries .atlas-sources { display: grid; gap: 4px; margin: 8px 6px; }
+@media (max-width: 480px) {
+  #entries .atlas-lesson { margin-left: 3px; padding-left: 5px; }
+}
+
+#entries .atlas-card .atlas-theory { margin: 10px 0 0; padding: 6px 10px; border-left: 3px solid #649689; }
+#entries .atlas-theory:empty { display:none; }
+.atlas-search {margin-bottom: 12px; font-weight: 600; flex-wrap: wrap}
+.atlas-search input {font: inherit; min-width: 0; flex: 1 1 160px; padding: 7px 10px; border: 1px solid #91b0a9; border-radius: 6px}
+.atlas-results {list-style: none; padding: 0; margin: 8px 0}
+.atlas-results button {display: block; text-align: left; width: 100%; margin: 5px 0}
+.atlas-results small {display: block}
