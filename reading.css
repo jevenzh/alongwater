@@ -9,7 +9,7 @@
 p, figcaption, dd, .scene-note, .plate-head small,
 .pilot-exercise h3, .pilot-answers label, .pilot-answers button,
 .choices button, #practice .feedback, .field-notebook textarea {
-  font-family: "Alongwater Notes", "Xiaolai", sans-serif;
+  font-family: "Alongwater Notes", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-weight: 400;
 }
 
@@ -20,7 +20,26 @@ p.pilot-feedback, p.pilot-hint, p.motion-caption, p.field-status {
 .outing figure {margin:1rem 0}
 .outing svg {display:block;width:100%;height:auto}
 .outing .shore-stage svg {width:100%}
-.outing select {display:block;max-width:100%;margin-top:.35rem;padding:.45rem;font:inherit;color:inherit}
+.outing select {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-height:44px;
+  margin-top:.4rem;
+  padding:9px 36px 9px 12px;
+  font:inherit;
+  line-height:1.4;
+  color:var(--ink);
+  appearance:none;
+  -webkit-appearance:none;
+  background:#f7faf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M1.5 2L7 8l5.5-6' fill='none' stroke='%23153d46' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/13px 9px;
+  border:1.5px solid #9ab4a9;
+  border-radius:9px;
+}
+.outing select:focus-visible {outline:3px solid #c36722;outline-offset:2px}
+.outing h2 {margin-top:1.25rem}
+.outing .field-panel > form > p {margin:.6rem 0}
+.outing .outing-coach-slot {margin:14px 0}
 .outing blockquote {margin:1rem 0;padding:.75rem 1rem;border-left:3px solid #43827e;background:#eff5ef;overflow-wrap:anywhere}
 .outing-reference {display:block;margin-top:1rem}
 .outing .field-panel p {overflow-wrap:anywhere}

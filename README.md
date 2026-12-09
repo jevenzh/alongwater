@@ -38,6 +38,7 @@ node qa/pilot.cjs
 node qa/shore-animation.cjs
 node qa/academy.cjs
 node qa/atlas.cjs
+node qa/labs-live.cjs
 ```
 
 备份检查需要一个通过 `127.0.0.1` 访问的本地 HTTP 预览：

@@ -4,7 +4,8 @@
     ["alongwater-v1", "legacy"],
     ["alongwater-pilot-v1", "lesson"],
     ["alongwater-academy-v1", "lesson"],
-    ["alongwater-first-outing-v1", "outing"]
+    ["alongwater-first-outing-v1", "outing"],
+    ["alongwater-tackle-twin-v1", "twin"]
   ]);
   const fieldPrefix = "alongwater-field-v1/";
   const chapters = ["shore", "bench", "rig", "cast", "sixth", "bank"];
@@ -51,6 +52,8 @@
               ["done", "revealed"].includes(field) ? typeof data === "boolean" : text(data))));
       case "field":
         return key === fieldPrefix + value.id && Number.isFinite(value.created) && noteFields.every(f => text(value[f]));
+      case "twin":
+        return Object.entries(value).every(([, v]) => ["string", "number", "boolean"].includes(typeof v));
       default:
         return false;
     }

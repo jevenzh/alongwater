@@ -147,14 +147,19 @@
   }
 
   function shell(title, legendLeft, legendRight, body, h = 240) {
+    const hasLegend = Boolean(legendLeft || legendRight);
+    const barH = hasLegend ? 46 : 36;
+    const rightWidth = legendRight ? legendRight.length * 11.5 + 22 : 0;
+    const rightDotX = 448 - rightWidth + 8;
+    const leftDotX = legendLeft ? Math.min(258, rightDotX - (legendLeft.length * 11.5 + 26)) : 258;
     return `<svg viewBox="0 0 460 ${h}" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg">
       <rect width="460" height="${h}" rx="12" fill="${BG}"/>
-      <rect x="0" y="0" width="460" height="36" rx="12" fill="#efe8d2"/>
-      <rect x="0" y="24" width="460" height="12" fill="#efe8d2"/>
-      ${label(14, 24, title, { anchor: "start", size: 15 })}
-      ${legendLeft ? `<circle cx="272" cy="19" r="5" fill="${TEAL}"/>${label(282, 24, legendLeft, { anchor: "start", size: 12.5, color: TEAL })}` : ""}
-      ${legendRight ? `<circle cx="364" cy="19" r="5" fill="${OCHRE}"/>${label(374, 24, legendRight, { anchor: "start", size: 12.5, color: OCHRE })}` : ""}
-      ${body}
+      <rect x="0" y="0" width="460" height="${barH}" rx="12" fill="#efe8d2"/>
+      <rect x="0" y="24" width="460" height="${barH - 24}" fill="#efe8d2"/>
+      ${label(14, hasLegend ? 20 : 24, title, { anchor: "start", size: 14.5 })}
+      ${legendLeft ? `<circle cx="${Math.max(18, leftDotX).toFixed(1)}" cy="36" r="4.5" fill="${TEAL}"/>${label(Math.max(27, leftDotX + 9), 40, legendLeft, { anchor: "start", size: 12, color: TEAL })}` : ""}
+      ${legendRight ? `<circle cx="${rightDotX.toFixed(1)}" cy="36" r="4.5" fill="${OCHRE}"/>${label(rightDotX + 9, 40, legendRight, { anchor: "start", size: 12, color: OCHRE })}` : ""}
+      <g class="klab-art">${body}</g>
     </svg>`;
   }
 
@@ -221,6 +226,7 @@
             <button type="button" class="klab-play" aria-pressed="false">▶ 自动分步</button>
             <button type="button" class="klab-prev" disabled>◀ 上一帧</button>
             <button type="button" class="klab-next">下一帧 ▶</button>
+            <button type="button" class="klab-flip" aria-pressed="false">左右镜像</button>
             <span class="klab-dots" role="group" aria-label="选择帧">${dots}</span>
           </div>
         </div>`;
@@ -234,21 +240,35 @@
         const playBtn = stage.querySelector(".klab-play");
         const prevBtn = stage.querySelector(".klab-prev");
         const nextBtn = stage.querySelector(".klab-next");
+        const flipBtn = stage.querySelector(".klab-flip");
         const dotBtns = [...stage.querySelectorAll(".klab-dot")];
 
         let idx = 0;
         let timer = 0;
         let playing = false;
+        let flipped = false;
         const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         function render() {
           const f = frames[idx];
           frameHost.innerHTML = f.svg();
+          const artEl = frameHost.querySelector(".klab-art");
+          if (artEl && flipped) {
+            artEl.setAttribute("transform", "translate(460 0) scale(-1 1)");
+            artEl.querySelectorAll("text").forEach(t => {
+              const x = Number(t.getAttribute("x") || 0);
+              const y = Number(t.getAttribute("y") || 0);
+              t.setAttribute("transform", `translate(${x} ${y}) scale(-1 1) translate(${-x} ${-y})`);
+              if (t.textContent.includes("←")) t.textContent = t.textContent.replace("←", "→");
+              else if (t.textContent.includes("→")) t.textContent = t.textContent.replace("→", "←");
+            });
+          }
           cueEl.textContent = `第 ${idx + 1}/${frames.length} 帧 · ${f.cue}`;
           prevBtn.disabled = idx === 0;
           nextBtn.disabled = idx === frames.length - 1;
           playBtn.textContent = playing ? "Ⅱ 暂停" : (idx === frames.length - 1 ? "↻ 重播分步" : "▶ 自动分步");
           playBtn.setAttribute("aria-pressed", String(playing));
+          if (flipBtn) flipBtn.setAttribute("aria-pressed", String(flipped));
           dotBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
         }
 
@@ -283,6 +303,10 @@
         nextBtn.onclick = () => {
           if (idx < frames.length - 1) idx += 1;
           stop();
+        };
+        if (flipBtn) flipBtn.onclick = () => {
+          flipped = !flipped;
+          render();
         };
         dotBtns.forEach((btn, i) => {
           btn.onclick = () => {
@@ -1310,9 +1334,9 @@
           ],
           question: "你把线轮换成了 1.0 号光滑 PE 编织线，准备直接绑一枚别针。还能沿用平时绑尼龙线的改良克林奇结吗？",
           answers: [
-            answer("只加到十圈就直接使用", "加圈改变了示范，不能证明在手上的 PE 线上就能坐稳。"),
-            answer("改用适合这根 PE 线的接环结，如帕洛玛", "NetKnots 不推荐普通改良克林奇直接绑编织线，换结后仍应实线试拉。", true),
-            answer("少穿最后的大圈即可", "少这一步就改成另一种走法，没有解决线材适配问题。")
+            answer("多绕到十圈并加力拉紧，靠增加摩擦来防滑", "加圈改变了示范，不能证明在手上的 PE 线上就能坐稳。"),
+            answer("改用适配 PE 的结，如帕洛玛", "NetKnots 不推荐普通改良克林奇直接绑编织线，换结后仍应实线试拉。", true),
+            answer("省去最后穿大圈步骤以减少光滑 PE 线缠绕打滑", "少这一步就改成另一种走法，没有解决线材适配问题。")
           ]
         },
         {
@@ -1434,9 +1458,9 @@
           ],
           question: "10 lb 单丝已穿过饵眼，从松单结的主线侧出来，又绕长端五圈。现在从哪里穿回？",
           answers: [
-            answer("从刚才出来的主线侧重新进入，向饵侧穿出", "进的是上次出口，所以这次通过单结的方向与第一次相反。", true),
-            answer("从饵侧再往主线侧穿一次", "这样和上一次同向。先找上一次短尾离开松单结的位置，从那里折返。"),
-            answer("绕完直接收紧，不必再回穿", "回穿是这套固定圈结的一部分，漏掉后不应照样使用。")
+            answer("从刚才出来的主线侧返穿向饵侧", "进的是上次出口，所以这次通过单结的方向与第一次相反。", true),
+            answer("回到饵侧再沿相同方向往主线侧多穿一次加固", "这样和上一次同向。先找上一次短尾离开松单结的位置，从那里折返。"),
+            answer("绕完五圈直接润湿拉紧，省去二次回穿保持开口", "回穿是这套固定圈结的一部分，漏掉后不应照样使用。")
           ]
         },
         {
@@ -1583,9 +1607,9 @@
           ],
           question: "起初从 U 圈下面穿向上面。绕后，短尾停在上面，没有回到下方的 PE 长端旁。怎样改？",
           answers: [
-            answer("从上面进入 U 圈，朝下面穿出，让短尾回到 PE 长端旁", "初次向上，这次向下。最终长端和短尾在同一面，这比记住图上的上下更通用。", true),
-            answer("润湿后直接拉死", "润湿帮助线圈滑动，无法补上漏掉的回穿。"),
-            answer("把前导 U 圈剪开变成单股再绑", "剪开 U 圈就彻底失去 Albright 结的锚定结构，两根线会直接分离。")
+            answer("从上面入 U 圈向下穿出，与长端同面", "初次向上，这次向下。最终长端和短尾在同一面，这比记住图上的上下更通用。", true),
+            answer("充分润湿并用力拉紧双主干，让外圈把短尾自然压牢", "润湿帮助线圈滑动，无法补上漏掉的回穿。"),
+            answer("把粗前导的 U 圈弯头剪开变成单股，再重绕收紧", "剪开 U 圈就彻底失去 Albright 结的锚定结构，两根线会直接分离。")
           ]
         },
         {
@@ -1631,9 +1655,9 @@
           ],
           question: "在避风处给细 PE 接粗单丝，结留在顶环外。你练熟了 Albright，以下哪个做法能完成这两线的连接？",
           answers: [
-            answer("粗前导折 U，用 Albright 接线，试拉再修尾", "这是两线对接的方法，符合题设的材料与熟练程度。结体留在环外不能替代验结。", true),
-            answer("帕洛玛结把两根线直接绑在一起", "帕洛玛结是单线接闭合环眼的结，不是两段线的对接结。"),
-            answer("将两端并着打一个松单结，直接出钓", "这个做法没有按示范形成两线连接，也跳过了验结。")
+            answer("粗前导折 U，用 Albright 接线并验结", "这是两线对接的方法，符合题设的材料与熟练程度。结体留在环外不能替代验结。", true),
+            answer("用帕洛玛结把细 PE 与粗前导对折穿套拉紧对接", "帕洛玛结是单线接闭合环眼的结，不是两段线的对接结。"),
+            answer("将两根线端并排打两个串联单结，剪短余线直接出钓", "这个做法没有按示范形成两线连接，也跳过了验结。")
           ]
         }
       ]

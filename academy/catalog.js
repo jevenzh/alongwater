@@ -50,23 +50,65 @@ function outingLinks(){
 function academyIndex(){
   const host=document.getElementById("outline");
   const books=Object.values(academyBooks);
-  const completed=academyState.done.length+outingChapters.filter(([id])=>outing.state[id]?.done).length;
-  host.innerHTML=`<div class="academy-title"><a class="resume" href="#outline">← 教材首页</a><h1>课程目录</h1><p>${courseCounts()} · 已完成 ${completed} 课</p></div>
-    <details class="volume directory-group"><summary>入门 · 第一次岸钓</summary><ol>${outingLinks()}</ol></details>`;
+  const introDone=outingChapters.filter(([id])=>outing.state[id]?.done).length;
+  const completed=academyState.done.length+introDone;
+  const total=outingChapters.length+books.length;
+  const pct=Math.round((completed/Math.max(1,total))*100);
+  const progressMeta=(doneCount,totalCount)=>{
+    const w=Math.round((doneCount/Math.max(1,totalCount))*100);
+    return `<span class="academy-group-meta">${doneCount}/${totalCount} 课 <span class="academy-bar" aria-hidden="true"><i style="width:${w}%"></i></span></span>`;
+  };
+  host.innerHTML=`<div class="academy-title"><a class="resume" href="#outline">← 教材首页</a><h1>课程目录</h1><p>${courseCounts()} · 已完成 ${completed} 课（${pct}%）</p></div>
+    <div class="academy-toolbar"><input type="search" id="academy-filter" placeholder="筛选课程：如 FG、鳜鱼、德州、水滴轮、潮汐…" aria-label="筛选课程"><button type="button" id="academy-expand-all">全部展开</button><a class="academy-open" href="#labs">进入交互实验室 →</a></div>
+    <details class="volume directory-group" open><summary>入门 · 第一次岸钓 ${progressMeta(introDone,outingChapters.length)}</summary><ol>${outingLinks()}</ol></details>`;
   for(const [title,numbers] of directoryTopics){
     const entries=numbers.flatMap(number=>books.filter(book=>book.volume===number));
-    const links=entries.map(book=>`<li><a href="#academy/${book.id}">${book.title}<b>${academyState.done.includes(book.id)?"✓":"›"}</b></a></li>`).join("");
+    const groupDone=entries.filter(book=>academyState.done.includes(book.id)).length;
+    const links=entries.map(book=>{
+      const hasInteractive=book.steps.some(s=>s.views.some(v=>Boolean(v.mount)));
+      const badge=hasInteractive?'<span class="lesson-badge">交互演示</span>':"";
+      const searchText=(book.name+" "+book.title+" "+book.lead+" "+academyVolumes[book.volume-1]).toLowerCase();
+      return `<li data-search="${searchText.replace(/"/g,"")}"><a href="#academy/${book.id}"><span class="lesson-vol">卷${String(book.volume).padStart(2,"0")}</span>${book.title}${badge}<b>${academyState.done.includes(book.id)?"✓":"›"}</b></a></li>`;
+    }).join("");
     const section=document.createElement("details");
     section.className="volume directory-group academy-volume";
-    section.innerHTML=`<summary>${title}</summary><ol>${links}</ol>`;
+    section.innerHTML=`<summary>${title} ${progressMeta(groupDone,entries.length)}</summary><ol>${links}</ol>`;
     host.append(section);
   }
+  const legacyItems=Object.values(legacyVolumeLinks).flat();
+  const legacyDone=legacyItems.filter(([,href])=>href.startsWith("#pilot/")?pilotState.done.includes(href.slice(7)):done.has(Number(href.slice(1)))).length;
   const exercises=document.createElement("details");
   exercises.className="volume directory-group";
-  const links=Object.values(legacyVolumeLinks).flat().map(([name,href])=>{
+  const links=legacyItems.map(([name,href])=>{
     const complete=href.startsWith("#pilot/")?pilotState.done.includes(href.slice(7)):done.has(Number(href.slice(1)));
-    return `<li><a href="${href}">${name}<b>${complete?"✓":"›"}</b></a></li>`;
+    return `<li data-search="${name.toLowerCase()}"><a href="${href}">${name}<b>${complete?"✓":"›"}</b></a></li>`;
   }).join("");
-  exercises.innerHTML=`<summary>配套练习</summary><ol>${links}</ol>`;
+  exercises.innerHTML=`<summary>配套练习 ${progressMeta(legacyDone,legacyItems.length)}</summary><ol>${links}</ol>`;
   host.append(exercises);
+
+  const filterInput=document.getElementById("academy-filter");
+  const toggleBtn=document.getElementById("academy-expand-all");
+  const groups=[...host.querySelectorAll("details.directory-group")];
+  let expanded=false;
+  toggleBtn.onclick=()=>{
+    expanded=!expanded;
+    groups.forEach(g=>g.open=expanded);
+    toggleBtn.textContent=expanded?"全部收起":"全部展开";
+  };
+  filterInput.oninput=()=>{
+    const rawQ=filterInput.value.trim().normalize("NFKC").toLowerCase();
+    const terms=rawQ.match(/\p{Script=Han}+|[a-z0-9]+|[^\s\p{P}\p{S}]/gu) || [];
+    const expanded=typeof expandAtlasTerms==="function"&&terms.length?expandAtlasTerms(terms):terms.map(t=>[t]);
+    for(const group of groups){
+      let visible=0;
+      for(const li of group.querySelectorAll("li")){
+        const text=(li.dataset.search||li.textContent||"").normalize("NFKC").toLowerCase();
+        const show=!terms.length || terms.every(t=>text.includes(t)) || expanded.every(alts=>alts.some(a=>text.includes(a)));
+        li.hidden=!show;
+        if(show)visible++;
+      }
+      group.hidden=Boolean(terms.length)&&visible===0;
+      if(terms.length&&visible>0)group.open=true;
+    }
+  };
 }

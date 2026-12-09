@@ -5,6 +5,7 @@ function mountKnotStudio(step) {
     <p class="motion-caption"></p></div>
     <div class="transport"><button type="button" class="play"></button><button type="button" class="restart">从头重播</button>
     <button type="button" class="slow" aria-pressed="false">半速</button>
+    <button type="button" class="flip" aria-pressed="false">左右镜像</button>
     <label>动作进度<input type="range" min="0" max="1000" value="0"></label></div>`;
   const canvas = host.querySelector("canvas");
   const ctx = canvas.getContext("2d");
@@ -16,7 +17,7 @@ function mountKnotStudio(step) {
   const ink = "#223e41";
   const duration = [5200, 17000, 17000, 7000][step];
   const clamp = n => Math.max(0, Math.min(1, n));
-  let speed = 1;
+  let speed = 1, flipped = false;
   let fraction = 0, last = 0, frameId = 0, running = false;
   function stroke(points, color, width = 5, dash = []) {
     ctx.beginPath();
@@ -31,9 +32,12 @@ function mountKnotStudio(step) {
     ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fillStyle=color; ctx.fill();
   }
   function note(x,y,text,color=ink) {
+    ctx.save();
+    if(flipped){ctx.translate(x,y);ctx.scale(-1,1);ctx.translate(-x,-y)}
     ctx.fillStyle=color;
     ctx.font=labelFont;
     ctx.textAlign="center";ctx.fillText(text,x,y);
+    ctx.restore();
   }
   function marker(x,y) {
     dot(x,y,9,ink);dot(x,y,6,"#ffdc63");
@@ -114,7 +118,10 @@ function mountKnotStudio(step) {
     if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height}
     ctx.setTransform(width/512,0,0,height/205,0,0);
     ctx.clearRect(0,0,512,205);ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.save();
+    if(flipped){ctx.translate(512,0);ctx.scale(-1,1)}
     const text=step===0?overlap(fraction):step===3?seat(fraction):wrap(fraction,step===2);
+    ctx.restore();
     if(subtitle.textContent!==text)subtitle.textContent=text;
     scrub.value=Math.round(1000*fraction);
     play.textContent=running?"Ⅱ 暂停":fraction===1?"▶ 再看一次":"▶ 播放动作";
@@ -137,6 +144,12 @@ function mountKnotStudio(step) {
   slow.onclick=()=>{
     speed = speed === 1 ? 0.5 : 1;
     slow.setAttribute("aria-pressed",String(speed===.5));
+  };
+  const flip=host.querySelector(".flip");
+  flip.onclick=()=>{
+    flipped = !flipped;
+    flip.setAttribute("aria-pressed",String(flipped));
+    draw();
   };
   scrub.oninput=()=>{fraction=Number(scrub.value)/1000;pause()};
   const observer=new ResizeObserver(draw);observer.observe(canvas);

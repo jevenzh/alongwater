@@ -130,16 +130,36 @@ globalThis.renderFieldNotebook = (() => {
       draft={...record};editor.hidden=false;
       const heading=make("h2","我的出钓记录");heading.tabIndex=-1;
       const form=make("form");
-      editor.replaceChildren(heading,make("p","把示例改成自己的经过。结果可先空着，回来再补。记录保存在当前浏览器，请勿填写身份或详细地点。"),form);
+      const voiceWrap=make("div",undefined,"coach-actions");
+      voiceWrap.style.marginBottom="10px";
+      editor.replaceChildren(heading,make("p","把示例改成自己的经过，或直接点语音速记。结果可先空着，回来再补。记录保存在当前浏览器，请勿填写身份或详细地点。"),voiceWrap,form);
       const inputs={};
       for(const [key,prompt] of fields){
         const label=make("label",prompt),input=make("textarea");
         input.value=draft[key];input.rows=2;input.maxLength=2000;input.required=key==="observation";inputs[key]=input;
         label.append(input);form.append(label);
       }
+      if(globalThis.alongwaterAI?.createVoiceButton){
+        voiceWrap.append(globalThis.alongwaterAI.createVoiceButton((parsed,raw)=>{
+          for(const [k,val] of Object.entries(parsed)){
+            if(inputs[k] && val) inputs[k].value=val;
+          }
+          status.textContent="语音已转为结构化对照卡（原文：「"+raw.slice(0,40)+"」），确认后点保存记录。";
+        },status));
+      }
       const submit=make("button","保存记录");submit.type="submit";
       const cancel=makeButton("取消此次编辑",()=>{draft=null;editor.hidden=true;status.textContent="已取消此次编辑。";history.querySelector("h2").focus()});
       form.append(submit,cancel);
+      if(globalThis.alongwaterAI?.mountSocraticWidget){
+        const coachSlot=make("div");
+        editor.append(coachSlot);
+        globalThis.alongwaterAI.mountSocraticWidget(coachSlot,{
+          contextType:"field",
+          title:"出钓复盘 · "+draft.topic,
+          scenario:"钓手正在填写现场单变量对照实验记录。",
+          getText:()=>fields.map(([k,lbl])=>inputs[k].value.trim()?lbl+"："+inputs[k].value.trim():"").filter(Boolean).join("\n")
+        });
+      }
       form.onsubmit=event=>{
         event.preventDefault();
         for(const [key] of fields)draft[key]=inputs[key].value.trim();
@@ -156,6 +176,15 @@ globalThis.renderFieldNotebook = (() => {
       history.replaceChildren(title);
       if(!readable)history.append(make("p","当前浏览器无法读取本机记录。仍可练习并在本次页面内记录。"));
       if(!records.length){history.append(make("p","还没有记录。先从上方选择遇到的现象。"));return}
+      const synth=globalThis.alongwaterAI?.synthesizeFieldLogs?.(records);
+      if(synth){
+        const banner=make("div",undefined,"lab-readout");
+        banner.style.marginBottom="12px";
+        banner.append(document.createTextNode("跨次复盘洞察："+synth.summary+" 推荐专项练习："));
+        const labA=make("a",synth.recLab.name+" →");labA.href=synth.recLab.href;
+        banner.append(labA);
+        history.append(banner);
+      }
       for(const record of records){
         const entry=make("details"),date=new Date(record.created);
         const name=make("summary",date.toLocaleDateString("zh-CN")+" · "+record.topic+" · "+(record.result?"已补结果":"待补结果"));

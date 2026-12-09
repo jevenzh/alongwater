@@ -1,4 +1,5 @@
 // Bench coordinates follow the rod from butt to tip. Only the transfer plate reverses the view.
+let benchPatternSeq = 0;
 function benchDrawing(mode, part = "") {
   const mirror = mode === "transfer";
   const split = mode === "apart";
@@ -45,7 +46,8 @@ function benchDrawing(mode, part = "") {
     if(split && part==="饵"){x=542;y=179}
     overlay+=`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${coral}" stroke-width="3" stroke-dasharray="5 4"/>`;
   }
-  return `<svg class="bench-art" viewBox="0 0 600 230" role="img" aria-label="${mirror?'反向摆放的竿轮线饵，四个部位用 A 到 D 标出':split?'鱼竿、渔轮、鱼线、拟饵的拆解图':'从线杯穿过导环直到拟饵的完整装配'}"><defs><pattern id="bench-dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="#c9b98d"/></pattern></defs><rect width="600" height="230" fill="#fff5d9"/><rect width="600" height="230" fill="url(#bench-dots)"/>${shape}${overlay}</svg>`;
+  const patId = `bench-dots-${++benchPatternSeq}`;
+  return `<svg class="bench-art" viewBox="0 0 600 230" role="img" aria-label="${mirror?'反向摆放的竿轮线饵，四个部位用 A 到 D 标出':split?'鱼竿、渔轮、鱼线、拟饵的拆解图':'从线杯穿过导环直到拟饵的完整装配'}"><defs><pattern id="${patId}" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".8" fill="#c9b98d"/></pattern></defs><rect width="600" height="230" fill="#fff5d9"/><rect width="600" height="230" fill="url(#${patId})"/>${shape}${overlay}</svg>`;
 }
 
 function benchTray(kind) {

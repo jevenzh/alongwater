@@ -205,6 +205,17 @@ const outing = (() => {
     }
     if(slug==="rig"){reading("竿身参数与型号资料","pilot/rod");reading("帕洛玛结的限制与资料","academy/knot-palomar")}
     if(slug==="cast")reading("复习纺车轮怎样放线与收线","academy/reel-spin-cycle");
+    if(globalThis.alongwaterAI?.mountSocraticWidget){
+      const slot=document.createElement("div");
+      slot.className="outing-coach-slot";
+      panel.append(slot);
+      globalThis.alongwaterAI.mountSocraticWidget(slot,{
+        contextType:"outing-"+slug,
+        title:"第一次岸钓 · 第 "+(index+1)+" 课："+title,
+        scenario:slug==="bank"?"陌生小河，上游岸后步道有行人，下游落区边界未查清，水面偶有波纹。":title,
+        getText:()=>[...form.querySelectorAll("textarea,select")].map(el=>el.value.trim()).filter(Boolean).join(" / ")
+      });
+    }
     save();
     return ()=>cleanup.forEach(stop=>stop?.());
   }

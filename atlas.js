@@ -183,11 +183,53 @@ $("book").addEventListener("close",()=>{
   if(location.hash==="#atlas" && !$("book").open)history.replaceState(null,"","#outline");
 });
 
-// Search objects, teaching terms and view names, keeping their primary lesson visible in each result.
+// Search objects, teaching terms, view names, angler slang, and field symptoms.
+const atlasSynonyms = [
+  ["抛不出去","练习塞抛不出去","不出线","抛不出","抛投","纺车轮","拨线架","食指控线","竿标"],
+  ["炸线","炒粉","爆线","松圈","水滴轮","控杯","抛投刹车","鸟巢"],
+  ["打龟","空军","没口","无口","全程没口","咬口","复盘"],
+  ["挂底","挂地球","卡挂","挂草","防挂","倒木","断线"],
+  ["黑鱼","生鱼","雷鱼","乌鳢","channa"],
+  ["桂鱼","桂花鱼","鳜","鳜鱼","siniperca"],
+  ["白鱼","翘嘴","翘嘴鲌","翘嘴红鲌","culter","chanodichthys"],
+  ["宽口","牛仔鱼","溪哥","马口","马口鱼","opsariichthys"],
+  ["加州鲈","黑鲈","大口黑鲈","micropterus","bass"],
+  ["黑鲷","黑棘鲷","acanthopagrus"],
+  ["乌鱼","鲻","mugil"],
+  ["太空豆","挡豆","止挡","滑铅","固定铅","德州"],
+  ["卡罗","卡罗莱纳","转环","八字环","子线"],
+  ["倒钓","drop shot","dropshot"],
+  ["自由钓组","free rig","freerig"],
+  ["无铅","weightless","senko","棒虫"],
+  ["微物","ul","溪流","小饵","2 g","1–8 g"],
+  ["摇滚","胖子","crank","crankbait","舌板"],
+  ["振动","颤泳","vib","rippin","平额"],
+  ["波爬","popper","水面","撞水"],
+  ["铅笔","pencil","溜狗","walk-the-dog"],
+  ["亮片","勺形亮片","旋转亮片","复合亮片","spinnerbait","spoon"],
+  ["铁板","岸抛铁板","jig","重心"],
+  ["卷尾","桨尾","虾形","软虫","软饵","t尾"],
+  ["前导","前导线","主线","pe","编织线","碳线","尼龙","线径","号数"],
+  ["fg","fg结","albright","双uni","帕洛玛","克林奇","活圈","线结"],
+  ["跑鱼","脱钩","洗鳃","泄力","刺鱼","咬口","跟饵","追饵"],
+  ["风肚","线弧","松线","侧风","读水","流缝","回流","等深线","水温"]
+];
+function expandAtlasTerms(terms){
+  const groups = terms.map(term => {
+    const alts = new Set([term]);
+    for(const syn of atlasSynonyms){
+      if(syn.some(word => word === term || (term.length >= 2 && word.includes(term)) || (word.length >= 2 && term.includes(word)))){
+        for(const word of syn) alts.add(word);
+      }
+    }
+    return [...alts];
+  });
+  return groups;
+}
 function atlasLookup(entries,root,volumes){
   const field=document.createElement("input");
   field.type="search";
-  field.placeholder="例如：八字环、Neko、草边";
+  field.placeholder="搜部件、鱼种、俗称或现象：八字环、炸线、抛不出去、黑鱼…";
   const label=document.createElement("label");
   label.className="atlas-search";
   label.append("查知识点",field);
@@ -199,8 +241,18 @@ function atlasLookup(entries,root,volumes){
   entries.prepend(label,count,results);
   const items=volumes.flatMap(volume=>volume.courses.flatMap(course=>course.items.map(card=>({
     course,card,context:volume.name+" · "+course.name,
+    title:(card.name+" "+course.name).normalize("NFKC").toLowerCase(),
     text:[volume.name,course.name,card.name,card.text,...(card.views||[]).flatMap(v=>[v.name,v.caption,v.theory])].filter(Boolean).join(" ").normalize("NFKC").toLowerCase()
   }))));
+  const quickRoutes=[
+    {name:"抛不出去 / 不出线排查与练习",context:"交互实验室 · 纺车轮与出线",href:"#academy/reel-spin-cycle",text:"抛不出去 练习塞抛不出去 不出线 拨线架 食指控线 纺车轮 抛投"},
+    {name:"炸线 / 炒粉 · 水滴轮刹车与拇指控杯模拟",context:"交互实验室 · 物理模拟",href:"#labs/rod-reel",text:"炸线 炒粉 爆线 松圈 水滴轮 刹车 控杯 拇指 鱼竿 调性 硬度"},
+    {name:"水下抛投控层沙盘 · 浮沉/抽停/风肚实时模拟",context:"交互实验室 · 物理模拟",href:"#labs/cast",text:"控饵 泳层 下沉 浮水 悬停 米诺 摇滚 vib 软虫 抽停 停顿 风肚 搜索路线"},
+    {name:"钓组水下试水槽 · 德州/卡罗/倒钓/自由/Ned 对比",context:"交互实验室 · 物理模拟",href:"#labs/rigs",text:"钓组 德州 卡罗 倒钓 自由钓组 ned wacky 挡豆 太空豆 止挡 滑铅 防挂"},
+    {name:"咬口判定挑战 · 辨别触底、挂草、横流与真咬口",context:"交互实验室 · 实时模拟",href:"#labs/contact",text:"咬口 触底 挂草 挂底 刺鱼 跑鱼 脱钩 扬竿 竿尖 线动"},
+    {name:"装备配平与线号换算工作台（PE号 / lb / mm / g / oz）",context:"交互实验室 · 装备配平",href:"#labs/tackle",text:"配竿 装备搭配 线号 pe 号数 拉力 线径 换算 预算 马口 翘嘴 鳜鱼 黑鲈 黑鱼 黑鲷"},
+    {name:"按现象排查出钓问题（空军 / 跟饵 / 跑鱼 / 挂底 / 抛不出去）",context:"出钓复盘 · 现场诊断",href:"#field",text:"空军 打龟 全程没口 没口 抛不出去 挂底 挂地球 断线 跑鱼 脱钩 炸线 松圈 复盘"}
+  ];
   field.oninput=()=>{
     const terms=field.value.normalize("NFKC").toLowerCase().match(/\p{Script=Han}+|[a-z0-9]+|[^\s\p{P}\p{S}]/gu) || [];
     const searching=terms.length>0;
@@ -209,9 +261,22 @@ function atlasLookup(entries,root,volumes){
     results.replaceChildren();
     count.textContent="";
     if(!searching)return;
-    const matches=items.filter(item=>terms.every(term=>item.text.includes(term)));
-    count.textContent=matches.length?"找到 "+matches.length+" 个知识点":"没有找到相关知识点，可换一个部件名或现象再查。";
-    for(const {course,card,context} of matches){
+    const directMatches=items.filter(item=>terms.every(term=>item.text.includes(term)));
+    const expandedGroups=expandAtlasTerms(terms);
+    const synonymMatches=directMatches.length?directMatches:items.filter(item=>expandedGroups.every(alts=>alts.some(a=>item.text.includes(a))));
+    const scored=synonymMatches.map(item=>{
+      let score=0;
+      for(const t of terms){
+        if(item.title.includes(t))score+=10;
+        else if(item.text.includes(t))score+=4;
+        else score+=1;
+      }
+      return {item,score};
+    }).sort((a,b)=>b.score-a.score).map(x=>x.item);
+    const labMatches=quickRoutes.filter(r=>terms.every(t=>r.text.includes(t)) || (!directMatches.length && expandedGroups.every(alts=>alts.some(a=>r.text.includes(a)))));
+    const total=scored.length+labMatches.length;
+    count.textContent=total?"找到 "+total+" 个相关知识点与实验":"没有找到相关知识点，可换一个部件名、鱼种俗称或现场现象再查。";
+    for(const {course,card,context} of scored.slice(0,30)){
       const li=document.createElement("li");
       const button=document.createElement("button");
       const trail=document.createElement("small");
@@ -219,6 +284,17 @@ function atlasLookup(entries,root,volumes){
       button.append(card.name,trail);
       button.onclick=()=>library(-1,card.key,course.href);
       li.append(button);
+      results.append(li);
+    }
+    for(const route of labMatches){
+      const li=document.createElement("li");
+      const link=document.createElement("a");
+      link.className="lesson-link atlas-lab-result";
+      link.href=route.href;
+      const trail=document.createElement("small");
+      trail.textContent=route.context;
+      link.append(route.name,trail);
+      li.append(link);
       results.append(li);
     }
   };
