@@ -7,9 +7,12 @@ const outingChapters = [
   ["sixth","回到岸边，接过第六竿"],
   ["bank","换一片水，自己做决定"]
 ];
+// Only these beginner reference links offer a verified way back to their lesson.
+const outingReferenceReturns={rig:["pilot/rod","academy/knot-palomar"],cast:["academy/reel-spin-cycle"]};
 const outing = (() => {
   const key="alongwater-first-outing-v1";
   let state={};
+  let pendingReturn=null;
   try {
     const stored=JSON.parse(localStorage.getItem(key));
     if(stored && typeof stored==="object" && !Array.isArray(stored))state=stored;
@@ -71,6 +74,11 @@ const outing = (() => {
     }
     function reading(text,route){
       const a=add("a",text);a.href="#"+route;a.className="outing-reference";
+      if((outingReferenceReturns[slug]||[]).includes(route))
+        a.onclick=event=>{
+          if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+          pendingReturn={to:route,from:"outing/"+slug,lesson:index+1};
+        };
     }
     function map(){
       const svg=add("div","");
@@ -215,6 +223,29 @@ const outing = (() => {
       const p=document.createElement("p");p.textContent=keys.map(k=>state[slug]?.[k]).filter(Boolean).join(" · ")||"尚未记录";
       panel.append(a,p);
     }
+    if(outingChapters.every(([id])=>state[id]?.done)){
+      const next=document.createElement("section");
+      next.className="field-panel outing-next";
+      const heading=document.createElement("h2");
+      heading.textContent="六课完成，接下来按需要选";
+      const list=document.createElement("ul");
+      for(const [id,need] of [
+        ["field-borrow","想换一片水域，或先核对场地与装备再开口借："],
+        ["cast-spinning","接着练无钩基础抛，把同一枚塞连续送到近处目标："],
+        ["water-structure","到陌生岸线先画两条路线，学会看地形与遮蔽物："],
+        ["field-no-bites","十竿没口时，用搜过的面积和现场证据决定下一步："]
+      ]){
+        const book=academyBooks[id];
+        if(!book)continue;
+        const li=document.createElement("li");
+        li.append(document.createTextNode(need));
+        const a=document.createElement("a");a.href="#academy/"+id;a.textContent=book.name;
+        li.append(a);
+        list.append(li);
+      }
+      next.append(heading,list);
+      panel.after(next);
+    }
   }
-  return {render,log,state};
+  return {render,log,state,takeReturn(){const r=pendingReturn;pendingReturn=null;return r}};
 })();

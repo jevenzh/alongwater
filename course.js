@@ -147,6 +147,8 @@ function route(){
  const academyBook=Object.hasOwn(academyBooks,academyId);
  const target=/^\d+$/.test(hash)?Number(hash):null;
  const reading=order.includes(target);
+ const marked=outing.takeReturn();
+ const returnTo=marked&&marked.to===hash?{lesson:marked.lesson,href:"#"+marked.from}:null;
  stopKnotStudio?.();stopKnotStudio=undefined;
  disposePilot?.();disposePilot=undefined;
  $("reader").hidden=!reading;
@@ -158,9 +160,9 @@ function route(){
  if(hash==="atlas"){outline();library();return}
  if(hash==="field"){renderFieldNotebook($("outline"));return}
  if(hash==="academy"){academyIndex();return}
- if(academyBook){disposePilot=renderPilot(academyId,"academy",requested);return}
+ if(academyBook){disposePilot=renderPilot(academyId,"academy",requested,returnTo);return}
  if(scene){
-   disposePilot=renderPilot(scene.slug,"pilot",requested);
+   disposePilot=renderPilot(scene.slug,"pilot",requested,returnTo);
    return;
  }
  if(!reading){outline();return}

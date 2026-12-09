@@ -26,7 +26,30 @@ const base=new URL(process.argv[2] || "http://localhost:8000/");
   })));
   assert.equal(new Set(data.map(lesson=>lesson.volume)).size,15);
   assert.ok(data.length>=12);
-  for(const lesson of data){
+  const boundaryPage=await browser.newPage({viewport:{width:375,height:812}});
+  try{
+    const route="#academy/real-rod-photo";
+    const lesson=data.find(item=>item.id==="real-rod-photo");
+    await boundaryPage.goto(new URL(route,base).href);
+    for(const step of lesson.steps.slice(0,-1)){
+      await boundaryPage.locator(".pilot-answers").getByRole("button",{name:step.correct[0],exact:true}).click();
+      await boundaryPage.locator(".pilot-turn .forward").click();
+    }
+    const directory=boundaryPage.locator(".pilot-turn").getByText(/^(完成本课，返回目录|返回课程目录)$/);
+    await directory.click();
+    assert.equal(new URL(boundaryPage.url()).hash,route);
+    assert.match(await boundaryPage.locator(".pilot-hint").innerText(),/再试一次/);
+    const finalAnswer=lesson.steps.at(-1).correct[0];
+    await boundaryPage.locator(".pilot-answers").getByRole("button",{name:finalAnswer,exact:true}).click();
+    await directory.click();
+    await boundaryPage.waitForURL(new URL("#academy",base).href);
+    await boundaryPage.locator(".academy-title").waitFor();
+    const entry=boundaryPage.locator('a[href="'+route+'"] b');
+    assert.equal(await entry.textContent(),"✓");
+    await boundaryPage.reload();
+    assert.equal(await entry.textContent(),"✓");
+  }finally{await boundaryPage.close()}
+  for(const [index,lesson] of data.entries()){
     assert.ok(lesson.sources.length && lesson.sources.every(url=>url.startsWith("https://")));
     await page.goto(new URL("#academy/"+lesson.id,base).href);
     await page.locator('.pilot-route [aria-current="page"][href="#academy/'+lesson.id+'"]').waitFor();
@@ -50,7 +73,14 @@ const base=new URL(process.argv[2] || "http://localhost:8000/");
         assert.equal(await answer.getAttribute("aria-pressed"),"true");
       }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      await page.locator(".pilot-turn .forward").click();
+      const nextVolume={3:"reel-spin-cycle",4:"line-materials"}[lesson.volume];
+      const isVolumeEnd=!data.slice(index+1).some(item=>item.volume===lesson.volume);
+      if(i===lesson.steps.length-1 && isVolumeEnd && nextVolume){
+        assert.equal(await page.locator(".pilot-next-volume").count(),1);
+        assert.equal(await page.locator(".pilot-turn").getByRole("button",{name:"完成本课，返回目录",exact:true}).count(),1);
+        await page.locator(".pilot-turn .forward").click();
+        assert.equal(new URL(page.url()).hash,"#academy/"+nextVolume);
+      }else await page.locator(".pilot-turn .forward").click();
     }
   }
   await page.goto(new URL("#academy",base).href);

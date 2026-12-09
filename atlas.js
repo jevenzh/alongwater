@@ -62,15 +62,11 @@ function atlasIllustration(host,card,courseHref) {
   const theory=document.createElement("p");
   theory.className="atlas-theory";
   figure.append(drawing,caption,theory);
+  const hasStep=Number.isInteger(card.step)&&/^#(?:academy|pilot)\//.test(courseHref);
   function show(i){
     const view=card.views[i];
-    if(view.mount){
-      const replay=document.createElement("a");
-      replay.className="lesson-link";
-      replay.href=courseHref+"/step/"+(card.step+1)+"/view/"+(i+1);
-      replay.textContent="打开课内演示 →";
-      drawing.replaceChildren(replay);
-    }else{
+    drawing.replaceChildren();
+    if(!view.mount){
       // A self-contained image keeps SVG pattern and gradient IDs private to this card.
       const documentSvg=new DOMParser().parseFromString(view.art(),"image/svg+xml");
       const svg=documentSvg.documentElement;
@@ -78,7 +74,14 @@ function atlasIllustration(host,card,courseHref) {
       const image=document.createElement("img");
       image.alt=svg.getAttribute("aria-label")||view.name;
       image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-      drawing.replaceChildren(image);
+      drawing.append(image);
+    }
+    if(hasStep){
+      const link=document.createElement("a");
+      link.className="lesson-link";
+      link.href=courseHref+"/step/"+(card.step+1)+"/view/"+(i+1);
+      link.textContent=view.mount?"打开课内演示 →":"打开课内图示 →";
+      drawing.append(link);
     }
     caption.textContent=view.caption;
     theory.textContent=view.theory||"";

@@ -100,7 +100,26 @@ async function run() {
     assert.match(await atlas.locator(".atlas-card[open]").innerText(), /Siniperca chuatsi/);
     await page.keyboard.press("Escape");
 
-    await page.goto(new URL("#academy/contact-replay/step/1/view/2", base).href);
+    await page.goto(new URL("#academy/rod-match-load", base).href);
+    await openAtlas.click();
+    const staticCard=atlas.locator('.atlas-lesson[open] .atlas-card[data-key="step-1"]');
+    await staticCard.locator("summary").click();
+    await staticCard.getByRole("combobox").selectOption("1");
+    assert.equal(await staticCard.getByRole("img").count(),1);
+    const staticLink=staticCard.getByRole("link",{name:/打开课内图示/});
+    assert.equal(await staticLink.count(),1);
+    await staticLink.click();
+    assert.equal(new URL(page.url()).hash,"#academy/rod-match-load/step/2/view/2");
+    assert.equal(await page.getByRole("button",{name:"朋友的 B66ML",exact:true}).getAttribute("aria-pressed"),"true");
+
+    await page.goto(new URL("#academy/contact-replay", base).href);
+    await openAtlas.click();
+    const liveCard=atlas.locator('.atlas-lesson[open] .atlas-card[data-key="step-0"]');
+    await liveCard.locator("summary").click();
+    await liveCard.getByRole("combobox").selectOption("1");
+    await liveCard.getByRole("link",{name:/打开课内演示/}).click();
+    assert.equal(new URL(page.url()).hash,"#academy/contact-replay/step/1/view/2");
+    await page.locator(".pilot-views button[aria-pressed=true]").filter({hasText:"记录乙"}).waitFor();
     await page.getByRole("slider", {name:"逐帧查看观察记录"}).fill("3");
     assert.match(await page.locator(".contact-stage svg").getAttribute("aria-label"), /波纹扩散/);
     await page.getByRole("button", {name:"重播记录"}).click();

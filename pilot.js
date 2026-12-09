@@ -33,7 +33,7 @@ function pilotButton(host,text,handler,pressed){
   if(pressed!==undefined)button.setAttribute("aria-pressed",String(pressed));
   host.append(button);return button;
 }
-function renderPilot(slug,section="pilot",requested=null){
+function renderPilot(slug,section="pilot",requested=null,returnTo=null){
   const academy=section==="academy";
   const books=academy?academyBooks:pilotLessons;
   const state=academy?academyState:pilotState;
@@ -65,6 +65,12 @@ function renderPilot(slug,section="pilot",requested=null){
   root.innerHTML=`<nav class="pilot-route" aria-label="相关内容">${slugs.map((s,i)=>`<a href="#${section}/${s}" ${s===slug?'aria-current="page"':''}><span>${i+1}</span> ${books[s].name}</a>`).join("")}</nav>
     <header class="pilot-heading"><div class="kicker">${heading} ／ 第 ${slugs.indexOf(slug)+1} ${unit}</div><h1>${book.title}</h1><p>${book.lead}</p></header>
     <div class="pilot-work"><aside class="pilot-steps"><h2>本次练习</h2><div></div></aside><div class="pilot-content"></div></div>`;
+  if(returnTo){
+    const link=document.createElement("a");
+    link.href=returnTo.href;
+    link.textContent="返回第 "+returnTo.lesson+" 课";
+    root.querySelector(".pilot-heading").prepend(link);
+  }
   const content=root.querySelector(".pilot-content");
   let stopView=null;
   function clearView(){if(stopView){stopView();stopView=null}}
@@ -127,10 +133,20 @@ function renderPilot(slug,section="pilot",requested=null){
     const last=scene.step===book.steps.length-1;
     back.textContent=scene.step?"← 上一步":(academy?"← 课程目录":"← 教材首页");
     back.onclick=()=>{if(scene.step)jump(scene.step-1);else location.hash=menu};
-    const nextSlug=slugs[slugs.indexOf(slug)+1];
+    const nextInVolume=slugs[slugs.indexOf(slug)+1];
+    const reason=academy&&!nextInVolume?academyNextVolumeReasons[book.volume]:null;
+    const nextVolume=reason?Object.values(books).find(lesson=>lesson.volume===book.volume+1):null;
+    const nextSlug=nextInVolume||nextVolume?.id;
+    if(last&&nextVolume){
+      const turn=content.querySelector(".pilot-turn");
+      const why=document.createElement("p");
+      why.className="pilot-next-volume";
+      why.textContent=reason;
+      turn.before(why);
+      pilotButton(turn,"完成本课，返回目录",()=>completeLesson("#"+menu));
+    }
     forward.textContent=last?(nextSlug?"完成本"+unit+"，进入"+books[nextSlug].name:(academy?"完成本课，返回目录":"完成练习，回到首页")):"下一步 →";
-    forward.onclick=()=>{
-      if(!last){jump(scene.step+1);return}
+    function completeLesson(destination){
       const missing=book.steps.findIndex((s,i)=>{
         const p=scene.pages[i];
         return s.match?!s.match.every(([,letter],j)=>letter===p.matches[j]):!s.answers[p.answer]?.correct;
@@ -141,7 +157,11 @@ function renderPilot(slug,section="pilot",requested=null){
         content.querySelector(".pilot-exercise").scrollIntoView({block:"center"});return;
       }
       if(!state.done.includes(slug))state.done.push(slug);
-      save();location.hash=nextSlug?section+"/"+nextSlug:menu;
+      save();location.hash=destination;
+    }
+    forward.onclick=()=>{
+      if(!last){jump(scene.step+1);return}
+      completeLesson(nextSlug?section+"/"+nextSlug:menu);
     };
     if(focus)content.querySelector("h2").focus();
   }
