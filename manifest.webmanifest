@@ -1,0 +1,11 @@
+{
+  "name": "沿水 · 路亚交互活教材",
+  "short_name": "沿水路亚",
+  "description": "中文十五卷交互路亚活教材：从同伴五竿没口开始，通过水下物理沙盘、钓组试水槽、辨口挑战、知识图鉴与出钓复盘掌握路亚钓法。",
+  "start_url": "./#outline",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f8f4",
+  "theme_color": "#123f48",
+  "lang": "zh-CN"
+}

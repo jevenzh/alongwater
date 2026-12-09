@@ -1,0 +1,178 @@
+/* Alongwater AI-Era Live Textbook Layer */
+.coach-box {
+  margin-top: 14px;
+  padding: 13px 15px;
+  background: linear-gradient(135deg, #f5fbf8, #fffaf0);
+  border: 1.5px solid #9dc3b6;
+  border-radius: 12px;
+}
+.coach-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.coach-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #135a55;
+}
+.coach-mode-pill {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #dff0e9;
+  color: #15534e;
+  font-weight: 600;
+}
+.coach-mode-pill.is-live {
+  background: #165e5d;
+  color: #fff;
+}
+.coach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.coach-actions button {
+  font-size: 13.5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.coach-actions button.coach-run {
+  background: #175c5b;
+  border-color: #175c5b;
+  color: #fff;
+}
+.coach-reply {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #cce0d7;
+  border-radius: 9px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #193e40;
+  white-space: pre-wrap;
+}
+.coach-reply:empty { display: none; }
+.coach-reply ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.coach-reply li {
+  margin: 4px 0;
+}
+.coach-ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.coach-ask-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1.5px solid #9ab8ae;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+}
+.twin-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 6px;
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #eef7f3, #fff8e8);
+  border: 1.5px solid #a4c6ba;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.twin-banner strong {
+  color: #144d49;
+}
+.twin-banner .twin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.twin-banner a, .twin-banner button {
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.twin-banner a {
+  background: #175c5b;
+  color: #fff;
+}
+.vision-drop {
+  border: 2px dashed #8eb6a9;
+  border-radius: 12px;
+  padding: 16px;
+  background: #f6fbf8;
+  display: grid;
+  gap: 10px;
+}
+.vision-preview {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 10px;
+  border: 1px solid #c2d6ce;
+  object-fit: contain;
+  background: #fff;
+}
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff7e4;
+  border-color: #c79a58;
+  color: #6b3c10;
+  font-weight: 600;
+}
+.voice-btn.is-listening {
+  background: #b74520;
+  border-color: #b74520;
+  color: #fff;
+}
+.ai-modal-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ai-modal-grid label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ai-modal-grid input,
+.ai-modal-grid select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid #9ab6ad;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+.ai-modal-note {
+  font-size: 13px;
+  color: #466664;
+  line-height: 1.55;
+}
+.lesson-ai-trigger {
+  margin-top: 14px;
+}

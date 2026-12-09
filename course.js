@@ -96,9 +96,14 @@ function render(){
   const draw=()=>{$("figure").innerHTML=rigDiagram(state.rig,state.length,state.travel)};
   plate("水下对照","剖面示意 · 尺寸未按比例",rigDiagram(state.rig,state.length,state.travel));
   switches(["卡罗","德州","倒钓"],"rig",["卡罗","德州","倒钓"],render);
-  panel("拖过同一处凸起","慢慢拖动进度条，观察铅与钩的相对位置。切到卡罗，再改变子线长度。更长的子线给饵更多活动距离；实际离底高度还受饵浮力和钩重影响。");
-  function slider(label,key,min,max){const l=document.createElement("label");l.textContent=label;const r=document.createElement("input");Object.assign(r,{type:"range",min,max,value:state[key]});r.oninput=()=>{state[key]=Number(r.value);draw();showLegacyTheory()};l.append(r);$("choices").append(l)}
-  slider("拖动进度","travel",0,100);if(state.rig==="卡罗")slider("子线长度","length",20,110);ref({"卡罗":4,"德州":5,"倒钓":6}[state.rig]);
+  const sliderHost=document.createElement("div");
+  sliderHost.className="legacy-sliders";
+  $("tools").after(sliderHost);
+  function slider(label,key,min,max){const l=document.createElement("label");l.textContent=label;const r=document.createElement("input");Object.assign(r,{type:"range",min,max,value:state[key]});r.oninput=()=>{state[key]=Number(r.value);draw();showLegacyTheory()};l.append(r);sliderHost.append(l)}
+  slider("拖动进度","travel",0,100);if(state.rig==="卡罗")slider("子线长度","length",20,110);
+  panel("拖过同一处凸起","拖动上方滑块，实时观察铅与钩经过水底隆起的先后。切到卡罗再改变子线长度；也可前往「钓组水下试水槽」对比自由钓组与 Ned 蘑菇头。");
+  ref({"卡罗":4,"德州":5,"倒钓":6}[state.rig]);
+  const tankLink=document.createElement("a");tankLink.href="#labs/rigs";tankLink.textContent="打开升级版钓组试水槽 →";tankLink.style.marginLeft="14px";$("refs").append(tankLink);
  }else{
   plate("草边搜索","大口黑鲈 · 岸边案例",habitat(state.route));
   switches(["先观察","显示示例路线"],"route",[false,true],()=>{$("figure").innerHTML=habitat(state.route)});
@@ -125,10 +130,17 @@ function nextOutingChapter(){
 function outline(){
  const resume=nextOutingChapter();
  const primary=resume?"#outing/"+resume[0]:"#outing/log";
- $("outline").innerHTML=`<div class="outline-intro"><div><span class="kicker">${courseCounts()}</span><h1>我的第一次岸钓</h1><p>同伴五次收回空饵。跟他借一套装备，练习无钩近投，再回岸边决定第六竿怎么走。</p><a class="start" href="${primary}">${!resume?"翻开我的岸钓手记":outing.state.last?"继续 · "+resume[1]:"从岸边一竿开始 →"}</a></div><div class="cover-art" aria-hidden="true">${frame(line("M0 30Q150 45 246 100",aqua,3)+worm(244,100)+bass(417,135)+line("M0 197Q200 174 395 201T660 190","#88ae94",4),"拟饵和鱼")}</div></div>
+ const labsHtml=(globalThis.alongwaterLabs?.LAB_LIST||[]).map(l=>`<a class="lab-card${l.id==="vision"?" ai-card":""}" href="#labs/${l.id}"><span class="lab-tag">${l.tag}</span><strong>${l.name}</strong><span>${l.desc}</span></a>`).join("");
+ const twinText=globalThis.alongwaterAI?.twinSummaryText?.()||"未建档";
+ const aiLive=globalThis.alongwaterAI?.isLiveEnabled?.();
+ $("outline").innerHTML=`<div class="outline-intro"><div><span class="kicker">${courseCounts()} · 6 个物理与 AI 实验室</span><h1>我的第一次岸钓</h1><p>同伴五次收回空饵。跟他借一套装备，练习无钩近投，再回岸边决定第六竿怎么走。</p><a class="start" href="${primary}">${!resume?"翻开我的岸钓手记":outing.state.last?"继续 · "+resume[1]:"从岸边一竿开始 →"}</a></div><div class="cover-art" aria-hidden="true">${frame(line("M0 30Q150 45 246 100",aqua,3)+worm(244,100)+bass(417,135)+line("M0 197Q200 174 395 201T660 190","#88ae94",4),"拟饵和鱼")}</div></div>
  <section class="volume"><div class="volume-heading"><h2>入门课程</h2><p>手边没有器材也能用同伴的记录练判断。</p></div><ol>${outingLinks()}</ol></section>
- <nav class="directory-links" aria-label="教材导航"><a href="#academy">查看全部课程 →</a><a href="#field">出钓复盘 →</a><a href="backup.html">备份与恢复</a></nav>
+ <section class="labs-showcase"><div class="labs-showcase-head"><h2>交互物理与 AI 实验室</h2><p>亲手操控水下泳层、水滴轮炸线、钓组分离与辨口挑战，把隐形力学变成直觉。</p></div><div class="labs-grid">${labsHtml}</div></section>
+ <div class="twin-banner"><div><strong>我的装备档案：</strong>${twinText}</div><div class="twin-links"><span class="coach-mode-pill${aiLive?" is-live":""}">${aiLive?"AI 实时模式已启用":"离线活教材模式"}</span><a href="#labs/tackle">配平建档</a><button type="button" id="home-ai-cfg">AI 设置</button></div></div>
+ <nav class="directory-links" aria-label="教材导航"><a href="#academy">查看全部课程 →</a><a href="#labs">全部交互实验室 →</a><a href="#field">出钓复盘 →</a><a href="backup.html">备份与恢复</a></nav>
 `;
+ const cfgBtn=document.getElementById("home-ai-cfg");
+ if(cfgBtn)cfgBtn.onclick=()=>globalThis.alongwaterAI?.openSettingsDialog?.(()=>outline());
 }
 let disposePilot;
 function route(){
@@ -159,6 +171,11 @@ function route(){
  if(hash==="outing/log"){outing.log($("outline"));return}
  if(hash==="atlas"){outline();library();return}
  if(hash==="field"){renderFieldNotebook($("outline"));return}
+ if(hash==="labs"||hash.startsWith("labs/")){
+   const labSlug=hash==="labs"?"":hash.slice(5);
+   disposePilot=globalThis.alongwaterLabs?.render?.($("outline"),labSlug);
+   return;
+ }
  if(hash==="academy"){academyIndex();return}
  if(academyBook){disposePilot=renderPilot(academyId,"academy",requested,returnTo);return}
  if(scene){
@@ -168,8 +185,8 @@ function route(){
  if(!reading){outline();return}
  chapter=target;render();persist();
  const nav=$("chapters"),current=nav.querySelector("[aria-current]");
- if(nav.scrollWidth>nav.clientWidth){
-   nav.scrollLeft+=current.getBoundingClientRect().left-nav.getBoundingClientRect().left-16;
+ if(current && nav.scrollWidth>nav.clientWidth){
+   current.scrollIntoView({inline:"center",block:"nearest"});
  }
 }
 $("prev").onclick=()=>location.hash=String(order[order.indexOf(chapter)-1]??"outline");
@@ -188,4 +205,9 @@ function enterPage(){
  window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",enterPage);
-document.addEventListener("DOMContentLoaded",enterPage,{once:true});
+document.addEventListener("DOMContentLoaded",()=>{
+ enterPage();
+ if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
+   navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ }
+},{once:true});

@@ -4,44 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#123f48">
-  <title>沿水 · 路亚交互教材</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2318716b'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' fill='%23ffe183'%3E%E2%89%8B%3C/text%3E%3C/svg%3E">
+  <title>沿水 · 路亚交互活教材</title>
   <link rel="preload" href="fonts/alongwater-marker-textbook.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=12">
-  <link rel="stylesheet" href="pilot.css?v=8">
-  <link rel="stylesheet" href="field-notebook.css?v=8">
-  <link rel="stylesheet" href="atlas.css?v=8">
-  <link rel="stylesheet" href="reading.css?v=4">
-  <script defer src="legacy-theory.js?v=8"></script>
-  <script defer src="diagrams.js?v=9"></script>
-  <script defer src="knot-studio.js?v=6"></script>
-  <script defer src="foundations.js?v=9"></script>
-  <script defer src="pilot-shore.js?v=8"></script>
-  <script defer src="pilot-bench.js?v=8"></script>
-  <script defer src="pilot-rod.js?v=8"></script>
-  <script defer src="academy/rod-reel.js?v=7"></script>
-  <script defer src="academy/lines.js?v=7"></script>
-  <script defer src="academy/lure-rigs.js?v=7"></script>
-  <script defer src="academy/gear-bench.js?v=8"></script>
-  <script defer src="academy/field-practice.js?v=8"></script>
-  <script defer src="academy/water-species.js?v=8"></script>
-  <script defer src="academy/field-cases.js?v=8"></script>
-  <script defer src="academy/contact-lab.js?v=8"></script>
-  <script defer src="academy/terminal-coast.js?v=8"></script>
-  <script defer src="academy/knot-lab.js?v=9"></script>
-  <script defer src="academy/lure-workshop.js?v=8"></script>
-  <script defer src="academy/real-world-study.js?v=8"></script>
-  <script defer src="academy/catalog.js?v=11"></script>
-  <script defer src="pilot.js?v=11"></script>
-  <script defer src="field-notebook.js?v=10"></script>
-  <script defer src="outing.js?v=4"></script>
-  <script defer src="course.js?v=13"></script>
-  <script defer src="atlas.js?v=11"></script>
+  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="pilot.css?v=9">
+  <link rel="stylesheet" href="field-notebook.css?v=9">
+  <link rel="stylesheet" href="atlas.css?v=9">
+  <link rel="stylesheet" href="reading.css?v=6">
+  <link rel="stylesheet" href="labs.css?v=1">
+  <link rel="stylesheet" href="ai-coach.css?v=1">
+  <script defer src="legacy-theory.js?v=9"></script>
+  <script defer src="diagrams.js?v=10"></script>
+  <script defer src="knot-studio.js?v=7"></script>
+  <script defer src="foundations.js?v=10"></script>
+  <script defer src="pilot-shore.js?v=9"></script>
+  <script defer src="pilot-bench.js?v=9"></script>
+  <script defer src="pilot-rod.js?v=9"></script>
+  <script defer src="academy/rod-reel.js?v=8"></script>
+  <script defer src="academy/lines.js?v=8"></script>
+  <script defer src="academy/lure-rigs.js?v=8"></script>
+  <script defer src="academy/gear-bench.js?v=9"></script>
+  <script defer src="academy/field-practice.js?v=9"></script>
+  <script defer src="academy/water-species.js?v=9"></script>
+  <script defer src="academy/field-cases.js?v=9"></script>
+  <script defer src="academy/contact-lab.js?v=9"></script>
+  <script defer src="academy/terminal-coast.js?v=9"></script>
+  <script defer src="academy/knot-lab.js?v=10"></script>
+  <script defer src="academy/lure-workshop.js?v=9"></script>
+  <script defer src="academy/real-world-study.js?v=9"></script>
+  <script defer src="academy/catalog.js?v=12"></script>
+  <script defer src="ai-coach.js?v=1"></script>
+  <script defer src="labs.js?v=1"></script>
+  <script defer src="pilot.js?v=12"></script>
+  <script defer src="field-notebook.js?v=11"></script>
+  <script defer src="outing.js?v=5"></script>
+  <script defer src="course.js?v=14"></script>
+  <script defer src="atlas.js?v=12"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="#outline"><span class="brand-mark" aria-hidden="true">≋</span> 沿水 <small>路亚交互教材</small></a>
     <a class="outline-link" href="#outline">教材首页</a>
-    <button id="library">知识图鉴 ↗</button>
+    <div class="header-tools">
+      <a class="header-labs-link" href="#labs">交互实验室</a>
+      <button id="library">知识图鉴 ↗</button>
+    </div>
   </header>
   <main id="outline" hidden></main>
   <main id="pilot" hidden></main>
