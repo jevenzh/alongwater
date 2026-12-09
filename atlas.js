@@ -114,7 +114,7 @@ function library(index=-1,termId,requestedCourse) {
   let focusTarget;
   for(const volume of volumes){
     if(!volume.courses.length)continue;
-    const shelf=atlasDetails(root,"atlas-volume","卷 "+String(volume.number).padStart(2,"0")+"　"+volume.name,"atlas-volumes");
+    const shelf=atlasDetails(root,"atlas-volume",volume.name,"atlas-volumes");
     shelf.dataset.volume=volume.number;
     for(const course of volume.courses){
       const section=atlasDetails(shelf,"atlas-lesson",course.name,"atlas-lessons-"+volume.number);
@@ -127,7 +127,7 @@ function library(index=-1,termId,requestedCourse) {
       const toCourse=document.createElement("a");
       toCourse.className="lesson-link";
       toCourse.href=course.href;
-      toCourse.textContent=course.href===currentHash?"返回当前课程":"阅读这一课 →";
+      toCourse.textContent=course.href===currentHash?"返回当前内容":course.href.startsWith("#academy/")?"阅读这一课 →":"打开练习 →";
       section.append(toCourse);
       for(const item of course.items){
         const card=atlasDetails(section,"atlas-card",item.name,"atlas-cards-"+course.href);
@@ -195,11 +195,11 @@ function atlasLookup(entries,root,volumes){
   count.setAttribute("role","status");
   entries.prepend(label,count,results);
   const items=volumes.flatMap(volume=>volume.courses.flatMap(course=>course.items.map(card=>({
-    course,card,context:"卷 "+volume.number+" "+volume.name+" · "+course.name,
-    text:[volume.name,course.name,card.name,card.text,...(card.views||[]).flatMap(v=>[v.name,v.caption,v.theory])].filter(Boolean).join(" ").toLowerCase()
+    course,card,context:volume.name+" · "+course.name,
+    text:[volume.name,course.name,card.name,card.text,...(card.views||[]).flatMap(v=>[v.name,v.caption,v.theory])].filter(Boolean).join(" ").normalize("NFKC").toLowerCase()
   }))));
   field.oninput=()=>{
-    const terms=field.value.trim().toLowerCase().split(/\s+/u).filter(Boolean);
+    const terms=field.value.normalize("NFKC").toLowerCase().match(/\p{Script=Han}+|[a-z0-9]+|[^\s\p{P}\p{S}]/gu) || [];
     const searching=terms.length>0;
     root.hidden=searching;
     results.hidden=!searching;

@@ -24,7 +24,9 @@ async function run() {
     await p.goto(url("outline"));
     await p.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [storageKey, old]);
     await p.reload();
-    await p.locator("#outline .start").click();
+    await p.locator('#outline a[href="#academy"]').click();
+    await p.locator(".directory-group summary").filter({hasText:"配套练习"}).click();
+    await p.locator('#outline a[href="#pilot/shore"]').click();
 
     const scenes = [
       ["shore", ["还要观察它怎样下沉和回收", "同一段明水搜了几次，草边还值得观察", "保留原来的饵，让它经过草带外缘"]],
@@ -89,7 +91,7 @@ async function run() {
       }
     }
     await p.locator("#outline:visible").waitFor();
-    assert.match(await p.locator("#outline").innerText(), /3\s*\/\s*3\s*幕/);
+    assert.equal(await p.evaluate(()=>pilotState.done.length),3);
     assert.deepEqual(await p.evaluate(key => JSON.parse(localStorage.getItem(key)), storageKey), old);
 
     for (let id=0; id<=12; id++) {

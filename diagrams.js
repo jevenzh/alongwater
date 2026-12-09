@@ -5,8 +5,18 @@ function line(d,color,width=4) {
 function caption(x,y,text,color=silver) {
   return `<text x="${x}" y="${y}" text-anchor="middle" font-size="18" fill="${color}">${text}</text>`;
 }
+let diagramSequence = 0;
 function frame(content,label) {
-  return `<svg class="diagram" role="img" aria-label="${label}" viewBox="0 0 660 230"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#9dc9c6" opacity=".11"/></pattern><linearGradient id="steel" x2=".3" y2="1"><stop stop-color="#e0eaed"/><stop offset=".43" stop-color="#799296"/><stop offset=".6" stop-color="#f4f4e2"/><stop offset="1" stop-color="#647f85"/></linearGradient></defs><rect width="660" height="230" fill="url(#grid)"/>${content}</svg>`;
+  // Inline SVGs share document IDs, including diagrams in hidden sections.
+  const prefix = `alongwater-diagram-${++diagramSequence}`;
+  const gridId = `${prefix}-grid`;
+  const steelId = `${prefix}-steel`;
+  const artwork = content.replaceAll("url(#steel)", `url(#${steelId})`);
+  return `<svg class="diagram" role="img" aria-label="${label}" viewBox="0 0 660 230">
+    <defs>
+      <pattern id="${gridId}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#9dc9c6" opacity=".11"/></pattern>
+      <linearGradient id="${steelId}" x2=".3" y2="1"><stop stop-color="#e0eaed"/><stop offset=".43" stop-color="#799296"/><stop offset=".6" stop-color="#f4f4e2"/><stop offset="1" stop-color="#647f85"/></linearGradient>
+    </defs><rect width="660" height="230" fill="url(#${gridId})"/>${artwork}</svg>`;
 }
 function swivel(x,y) {
   return `<g transform="translate(${x} ${y})"><g fill="none" stroke="url(#steel)" stroke-width="5"><ellipse cx="-23" rx="12" ry="9"/><ellipse cx="23" rx="12" ry="9"/></g><rect x="-13" y="-10" width="26" height="20" rx="7" fill="url(#steel)"/></g>`;

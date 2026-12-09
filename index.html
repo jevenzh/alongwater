@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#123f48">
   <title>沿水 · 路亚交互教材</title>
   <link rel="preload" href="fonts/alongwater-marker-textbook.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <link rel="stylesheet" href="pilot.css?v=8">
   <link rel="stylesheet" href="field-notebook.css?v=8">
   <link rel="stylesheet" href="atlas.css?v=8">
-  <link rel="stylesheet" href="reading.css?v=1">
-  <script defer src="legacy-theory.js?v=7"></script>
-  <script defer src="diagrams.js?v=8"></script>
+  <link rel="stylesheet" href="reading.css?v=4">
+  <script defer src="legacy-theory.js?v=8"></script>
+  <script defer src="diagrams.js?v=9"></script>
   <script defer src="knot-studio.js?v=6"></script>
-  <script defer src="foundations.js?v=7"></script>
+  <script defer src="foundations.js?v=9"></script>
   <script defer src="pilot-shore.js?v=8"></script>
   <script defer src="pilot-bench.js?v=8"></script>
   <script defer src="pilot-rod.js?v=8"></script>
@@ -27,27 +27,28 @@
   <script defer src="academy/field-cases.js?v=8"></script>
   <script defer src="academy/contact-lab.js?v=8"></script>
   <script defer src="academy/terminal-coast.js?v=8"></script>
-  <script defer src="academy/knot-lab.js?v=8"></script>
+  <script defer src="academy/knot-lab.js?v=9"></script>
   <script defer src="academy/lure-workshop.js?v=8"></script>
   <script defer src="academy/real-world-study.js?v=8"></script>
-  <script defer src="academy/catalog.js?v=8"></script>
-  <script defer src="pilot.js?v=8"></script>
-  <script defer src="field-notebook.js?v=8"></script>
-  <script defer src="course.js?v=8"></script>
-  <script defer src="atlas.js?v=8"></script>
+  <script defer src="academy/catalog.js?v=10"></script>
+  <script defer src="pilot.js?v=9"></script>
+  <script defer src="field-notebook.js?v=10"></script>
+  <script defer src="outing.js?v=3"></script>
+  <script defer src="course.js?v=12"></script>
+  <script defer src="atlas.js?v=10"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="#outline"><span class="brand-mark" aria-hidden="true">≋</span> 沿水 <small>路亚交互教材</small></a>
-    <a class="outline-link" href="#outline">学习大纲</a>
+    <a class="outline-link" href="#outline">教材首页</a>
     <button id="library">知识图鉴 ↗</button>
   </header>
   <main id="outline" hidden></main>
   <main id="pilot" hidden></main>
   <div class="layout" id="reader" hidden>
     <aside>
-      <h2>课程目录</h2>
-      <nav id="chapters" aria-label="课程目录"></nav>
+      <h2>配套练习</h2>
+      <nav id="chapters" aria-label="配套练习"></nav>
       <small id="progress"></small>
     </aside>
     <main>
@@ -57,7 +58,7 @@
         <section id="practice"></section>
       </article>
       <footer>
-        <button id="prev">← 上一课</button>
+        <button id="prev">← 上一项练习</button>
         <button id="next"></button>
       </footer>
     </main>

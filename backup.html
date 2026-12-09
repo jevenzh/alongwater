@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>备份与恢复 · 沿水</title>
+  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="field-notebook.css?v=8">
+  <link rel="stylesheet" href="reading.css?v=4">
+  <script defer src="backup.js?v=1"></script>
+</head>
+<body>
+  <main id="outline" class="field-notebook">
+    <a href="./#outline">← 教材首页</a>
+    <h1>备份与恢复</h1>
+    <section class="field-panel">
+      <h2>导出本机记录</h2>
+      <p>在原来上课的浏览器和网址下载备份。文件包含课程进度、练习和出钓笔记原文，请自己保管。</p>
+      <button id="download" type="button">下载沿水备份</button>
+    </section>
+    <section class="field-panel">
+      <h2>在新网址恢复</h2>
+      <p>关闭其他沿水标签页，在新网址开始学习前选择备份。预览数量后确认导入。如果两边有不同版本的同一份记录，先分别导出留存，再在空白的浏览器资料中恢复。</p>
+      <p><label for="file">选择沿水备份文件</label></p>
+      <input type="file" accept=".json,application/json" id="file">
+      <p id="preview"></p>
+      <button id="restore" disabled type="button">确认导入</button>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

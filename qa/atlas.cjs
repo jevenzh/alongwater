@@ -9,6 +9,34 @@ async function run() {
     const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    await page.goto(new URL("#12", base).href);
+    const recap = page.getByRole("img", { name: /^俯视/ });
+    for (const [label, mapLabel] of [["观察", /10\s*次回收/], ["猜想", /待试草缘/], ["下一竿", /草缘落点/]]) {
+      const view = page.locator("#tools").getByRole("button", { name: label, exact: true });
+      await view.click();
+      assert.equal(await view.getAttribute("aria-pressed"), "true");
+      assert.match(await recap.textContent({ timeout: 2000 }), /岸边站位/);
+      assert.match(await recap.textContent(), mapLabel);
+    }
+    for (const [id, label] of [[0, "加入八字环"], [2, "加入八字环"], [4, "卡罗"], [9, "勺形亮片"]]) {
+      await page.goto(new URL("#outline", base).href);
+      await page.locator('#outline a[href="#academy"]').click();
+      await page.locator(".directory-group summary").filter({hasText:"配套练习"}).click();
+      await page.locator(`#outline a[href="#${id}"]`).first().click();
+      const tool = page.locator("#tools").getByRole("button", { name: label, exact: true });
+      await tool.click();
+      const paints = await page.locator("#figure svg").evaluate(svg => {
+        const references = [...svg.querySelectorAll('[fill^="url(#"], [stroke^="url(#"]')].flatMap(shape =>
+          ["fill", "stroke"].map(name => shape.getAttribute(name)).filter(value => value?.startsWith("url(#"))
+        );
+        return {
+          gradientCount: references.filter(value => document.getElementById(value.slice(5, -1))?.localName === "linearGradient").length,
+          external: references.filter(value => document.getElementById(value.slice(5, -1))?.ownerSVGElement !== svg),
+        };
+      });
+      assert.ok(paints.gradientCount > 0, `Lesson #${id} draws its metal component`);
+      assert.deepEqual(paints.external, [], `Lesson #${id} uses its own SVG paint definitions after leaving the outline`);
+    }
     await page.goto(new URL("#outline", base).href);
     const openAtlas = page.locator("#library");
     const atlas = page.locator("#book");

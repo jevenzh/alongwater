@@ -13,7 +13,12 @@ const base=new URL(process.argv[2] || "http://localhost:8000/");
   await page.locator('a[href="#academy"]').first().click();
   const shelf=page.locator(".academy-volume");
   await shelf.first().waitFor();
-  assert.equal(await shelf.count(),15);
+  assert.equal(await shelf.count(),5);
+  const courseLinks=await page.locator('.directory-group a[href^="#academy/"], .directory-group a[href^="#outing/"]').evaluateAll(links=>links.map(link=>link.hash));
+  assert.equal(new Set(courseLinks).size,courseLinks.length);
+  const expected=await page.evaluate(()=>outingChapters.length+Object.keys(academyBooks).length);
+  assert.equal(courseLinks.length,expected);
+  assert.match(await page.locator(".academy-title").innerText(),new RegExp("共 "+expected+" 课"));
   const data=await page.evaluate(()=>Object.values(academyBooks).map(({id,volume,steps,sources})=>({
     id,volume,sources:sources.map(source=>source.url),steps:steps.map(step=>({
       labels:step.views.map(view=>view.name),correct:step.answers.filter(answer=>answer.correct).map(answer=>answer.label)

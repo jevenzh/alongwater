@@ -16,3 +16,31 @@ p, figcaption, dd, .scene-note, .plate-head small,
 p.pilot-feedback, p.pilot-hint, p.motion-caption, p.field-status {
   font-weight: 400;
 }
+
+.outing figure {margin:1rem 0}
+.outing svg {display:block;width:100%;height:auto}
+.outing .shore-stage svg {width:100%}
+.outing select {display:block;max-width:100%;margin-top:.35rem;padding:.45rem;font:inherit;color:inherit}
+.outing blockquote {margin:1rem 0;padding:.75rem 1rem;border-left:3px solid #43827e;background:#eff5ef;overflow-wrap:anywhere}
+.outing-reference {display:block;margin-top:1rem}
+.outing .field-panel p {overflow-wrap:anywhere}
+
+.directory-group summary {cursor:pointer;padding:1rem;font-weight:650;color:var(--sea)}
+.directory-group[open] summary {border-bottom:1px solid #dbe4dd}
+.directory-links {display:flex;flex-wrap:wrap;gap:1rem 2rem;margin:1.5rem 0}
+.directory-links a {color:var(--sea);text-underline-offset:4px}
+
+.volume.directory-group {display:block;padding:0}
+
+.outing .outing-play {
+  justify-self:start;
+  margin:8px 12px;
+  min-height:44px;
+  padding:6px 20px;
+  background:#225b56;
+  color:#fff;
+}
+@media(max-width:620px){
+  .outing[data-chapter="shore"] .field-panel {margin-top:12px}
+  .outing[data-chapter="shore"] figure {margin:.5rem 0}
+}

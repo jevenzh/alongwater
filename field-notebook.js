@@ -78,8 +78,9 @@ globalThis.renderFieldNotebook = (() => {
   return function renderFieldNotebook(host) {
     const root=make("section",undefined,"field-notebook");
     host.replaceChildren(root);
-    const back=make("a","← 学习大纲");back.href="#outline";
+    const back=make("a","← 教材首页");back.href="#outline";
     root.append(back,make("h1","这一竿，告诉了你什么？"),make("p","从亲眼看到的最后一个现象开始。选一条能用下一竿检验的猜想，出钓回来再补上结果。"));
+    if(outing.state.last){const journal=make("a","翻开我的第一次岸钓手记");journal.href="#outing/log";root.append(journal)}
     const choices=make("section",undefined,"field-panel");
     root.append(choices);
     choices.append(make("h2","你遇到了什么？"));

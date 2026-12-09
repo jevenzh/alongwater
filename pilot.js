@@ -3,7 +3,7 @@ const pilotCards={
   "cast-cycle":{name:"抛投与回收",text:"把拟饵送到落点，再牵引它回来，这一来一回就是一竿。从上方看能比较覆盖了哪些位置；要了解深度，还要观察拟饵的浮沉和收线方式。"},
   lure:{name:"拟饵",text:"人做出来、用来引起鱼注意或攻击的假饵。桌上这枚硬饵已经带钩，另一条裸软虫还需装配。"},
   rod:{name:"鱼竿",text:"从握把到竿尖的长杆。人通过它送出和操控拟饵，也通过它承受来自线的拉力。"},
-  reel:{name:"渔轮",text:"安装在竿上的储线和收线装置。样章中用的是纺车轮，摇动手柄会带动收线机构绕线。"},
+  reel:{name:"渔轮",text:"安装在竿上的储线和收线装置。练习中用的是纺车轮，摇动手柄会带动收线机构绕线。"},
   line:{name:"鱼线",text:"沿线从轮走向导环，再沿竿尖到达拟饵。线把手的动作传给饵，也能把一部分水下信号传回。"},
   spool:{name:"线杯",text:"渔轮中用来容纳鱼线的部件。看整套装备时，先在线轮上找出一圈圈绕着线的地方。"},
   guides:{name:"导环",text:"竿身上供线通过的小环。装配时从靠近轮的一端检查到竿尖，确认鱼线都从环中穿过。"},
@@ -38,10 +38,10 @@ function renderPilot(slug,section="pilot",requested=null){
   const books=academy?academyBooks:pilotLessons;
   const state=academy?academyState:pilotState;
   const menu=academy?"academy":"outline";
-  const unit=academy?"课":"幕";
+  const unit=academy?"课":"项";
   const book=books[slug];
   const slugs=Object.keys(books).filter(key=>books[key].volume===book.volume);
-  const heading=academy?"卷 "+book.volume+" · "+academyVolumes[book.volume-1]:"路亚入门样章";
+  const heading=academy?academyVolumes[book.volume-1]:"配套练习";
   function save(){try{localStorage.setItem(academy?academyStoreKey:pilotStoreKey,JSON.stringify(state))}catch{}}
 
   const savedScene=state.scenes[slug];
@@ -62,9 +62,9 @@ function renderPilot(slug,section="pilot",requested=null){
   }
   state.scenes[slug]=scene;state.started=true;state.last=slug;save();
   const root=document.getElementById("pilot");
-  root.innerHTML=`<nav class="pilot-route" aria-label="同卷课程">${slugs.map((s,i)=>`<a href="#${section}/${s}" ${s===slug?'aria-current="page"':''}><span>${i+1}</span> ${books[s].name}</a>`).join("")}</nav>
+  root.innerHTML=`<nav class="pilot-route" aria-label="相关内容">${slugs.map((s,i)=>`<a href="#${section}/${s}" ${s===slug?'aria-current="page"':''}><span>${i+1}</span> ${books[s].name}</a>`).join("")}</nav>
     <header class="pilot-heading"><div class="kicker">${heading} ／ 第 ${slugs.indexOf(slug)+1} ${unit}</div><h1>${book.title}</h1><p>${book.lead}</p></header>
-    <div class="pilot-work"><aside class="pilot-steps"><h2>本${unit}练习</h2><div></div></aside><div class="pilot-content"></div></div>`;
+    <div class="pilot-work"><aside class="pilot-steps"><h2>本次练习</h2><div></div></aside><div class="pilot-content"></div></div>`;
   const content=root.querySelector(".pilot-content");
   let stopView=null;
   function clearView(){if(stopView){stopView();stopView=null}}
@@ -76,7 +76,7 @@ function renderPilot(slug,section="pilot",requested=null){
     book.steps.forEach((s,i)=>pilotButton(stepsHost,s.name,()=>jump(i),i===scene.step));
     content.innerHTML=`<section class="pilot-board"><h2 tabindex="-1">${step.title}</h2><p>${step.body}</p><figure><div class="pilot-drawing"></div><figcaption></figcaption></figure><div class="pilot-views" aria-label="切换教学插图"></div><div class="figure-theory"><h3>读图原理</h3><p></p></div></section>
       <section class="pilot-exercise"><h3>${step.question}</h3><div class="pilot-answers"></div><p class="pilot-feedback" role="status"></p></section>
-      <details class="pilot-reading"><summary>${academy?"延伸阅读与资料":"这幕用到的知识卡"+(book.sources?"与资料":"")}</summary><div class="pilot-cards"></div></details>
+      <details class="pilot-reading"><summary>${academy?"延伸阅读与资料":"本练习的知识卡"+(book.sources?"与资料":"")}</summary><div class="pilot-cards"></div></details>
       <div class="pilot-turn"><button class="back">上一步</button><button class="forward"></button></div><p class="pilot-hint" role="status"></p>`;
     const views=content.querySelector(".pilot-views");
     function showView(i){
@@ -125,10 +125,10 @@ function renderPilot(slug,section="pilot",requested=null){
     }
     const back=content.querySelector(".back"),forward=content.querySelector(".forward");
     const last=scene.step===book.steps.length-1;
-    back.textContent=scene.step?"← 上一步":(academy?"← 教材总目":"← 学习大纲");
+    back.textContent=scene.step?"← 上一步":(academy?"← 课程目录":"← 教材首页");
     back.onclick=()=>{if(scene.step)jump(scene.step-1);else location.hash=menu};
     const nextSlug=slugs[slugs.indexOf(slug)+1];
-    forward.textContent=last?(nextSlug?"完成本"+unit+"，进入"+books[nextSlug].name:(academy?"完成本课，返回总目":"完成样章，回到大纲")):"下一步 →";
+    forward.textContent=last?(nextSlug?"完成本"+unit+"，进入"+books[nextSlug].name:(academy?"完成本课，返回目录":"完成练习，回到首页")):"下一步 →";
     forward.onclick=()=>{
       if(!last){jump(scene.step+1);return}
       const missing=book.steps.findIndex((s,i)=>{
