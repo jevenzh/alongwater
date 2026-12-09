@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
-const base = new URL(process.argv[2]);
+const base = new URL(process.argv[2] || "http://localhost:8000/");
 
 async function verify(browser, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 });
@@ -8,6 +8,9 @@ async function verify(browser, width, height) {
   page.on("pageerror", e => errors.push(e.message));
   const heading = () => page.locator("h1:focus").waitFor();
   try {
+    await page.goto(new URL("#start", base).href);
+    await page.waitForURL("**/#outing/shore");
+    await heading();
     await page.goto(base.href);
     const start = page.locator(".outline-intro a.start");
     await start.focus();
@@ -37,9 +40,11 @@ async function verify(browser, width, height) {
     await page.locator(".outing button[type=submit]").click();
     await page.waitForURL("**/#outing/bench");
     await heading();
-    await page.goto(base.href);
     await page.goto(new URL("#pilot/shore", base).href);
     await page.waitForURL("**/#pilot/shore");
+    await heading();
+    await page.goto(new URL("#start", base).href);
+    await page.waitForURL("**/#outing/bench");
     await heading();
     await page.goto(base.href);
     await start.click();
@@ -68,7 +73,7 @@ async function verify(browser, width, height) {
   try {
     await verify(browser, 390, 664);
     await verify(browser, 1440, 900);
-    console.log("Textbook entry, standalone casting route, resume, observation, focus, viewport and mixed-script search passed.");
+    console.log("Textbook entry, #start bookmarks, casting route, resume, observation, focus, viewport and mixed-script search passed.");
   } finally {
     await browser.close();
   }
