@@ -9,6 +9,34 @@ async function run() {
     const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    await page.goto(new URL("#12", base).href);
+    const recap = page.getByRole("img", { name: /^俯视/ });
+    for (const [label, mapLabel] of [["观察", /10\s*次回收/], ["猜想", /待试草缘/], ["下一竿", /草缘落点/]]) {
+      const view = page.locator("#tools").getByRole("button", { name: label, exact: true });
+      await view.click();
+      assert.equal(await view.getAttribute("aria-pressed"), "true");
+      assert.match(await recap.textContent({ timeout: 2000 }), /岸边站位/);
+      assert.match(await recap.textContent(), mapLabel);
+    }
+    for (const [id, label] of [[0, "加入八字环"], [2, "加入八字环"], [4, "卡罗"], [9, "勺形亮片"]]) {
+      await page.goto(new URL("#outline", base).href);
+      await page.locator('#outline a[href="#academy"]').click();
+      await page.locator(".directory-group summary").filter({hasText:"配套练习"}).click();
+      await page.locator(`#outline a[href="#${id}"]`).first().click();
+      const tool = page.locator("#tools").getByRole("button", { name: label, exact: true });
+      await tool.click();
+      const paints = await page.locator("#figure svg").evaluate(svg => {
+        const references = [...svg.querySelectorAll('[fill^="url(#"], [stroke^="url(#"]')].flatMap(shape =>
+          ["fill", "stroke"].map(name => shape.getAttribute(name)).filter(value => value?.startsWith("url(#"))
+        );
+        return {
+          gradientCount: references.filter(value => document.getElementById(value.slice(5, -1))?.localName === "linearGradient").length,
+          external: references.filter(value => document.getElementById(value.slice(5, -1))?.ownerSVGElement !== svg),
+        };
+      });
+      assert.ok(paints.gradientCount > 0, `Lesson #${id} draws its metal component`);
+      assert.deepEqual(paints.external, [], `Lesson #${id} uses its own SVG paint definitions after leaving the outline`);
+    }
     await page.goto(new URL("#outline", base).href);
     const openAtlas = page.locator("#library");
     const atlas = page.locator("#book");
@@ -72,7 +100,26 @@ async function run() {
     assert.match(await atlas.locator(".atlas-card[open]").innerText(), /Siniperca chuatsi/);
     await page.keyboard.press("Escape");
 
-    await page.goto(new URL("#academy/contact-replay/step/1/view/2", base).href);
+    await page.goto(new URL("#academy/rod-match-load", base).href);
+    await openAtlas.click();
+    const staticCard=atlas.locator('.atlas-lesson[open] .atlas-card[data-key="step-1"]');
+    await staticCard.locator("summary").click();
+    await staticCard.getByRole("combobox").selectOption("1");
+    assert.equal(await staticCard.getByRole("img").count(),1);
+    const staticLink=staticCard.getByRole("link",{name:/打开课内图示/});
+    assert.equal(await staticLink.count(),1);
+    await staticLink.click();
+    assert.equal(new URL(page.url()).hash,"#academy/rod-match-load/step/2/view/2");
+    assert.equal(await page.getByRole("button",{name:"朋友的 B66ML",exact:true}).getAttribute("aria-pressed"),"true");
+
+    await page.goto(new URL("#academy/contact-replay", base).href);
+    await openAtlas.click();
+    const liveCard=atlas.locator('.atlas-lesson[open] .atlas-card[data-key="step-0"]');
+    await liveCard.locator("summary").click();
+    await liveCard.getByRole("combobox").selectOption("1");
+    await liveCard.getByRole("link",{name:/打开课内演示/}).click();
+    assert.equal(new URL(page.url()).hash,"#academy/contact-replay/step/1/view/2");
+    await page.locator(".pilot-views button[aria-pressed=true]").filter({hasText:"记录乙"}).waitFor();
     await page.getByRole("slider", {name:"逐帧查看观察记录"}).fill("3");
     assert.match(await page.locator(".contact-stage svg").getAttribute("aria-label"), /波纹扩散/);
     await page.getByRole("button", {name:"重播记录"}).click();

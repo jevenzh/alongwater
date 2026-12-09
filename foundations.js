@@ -10,7 +10,7 @@ const foundations = [
     ],
     task: "用自己的话说，一竿在做什么？",
     options: ["让拟饵走过一段想探索的水", "每次都要尽量抛得远"],
-    answer: 0, yes: "对。近岸也有值得探索的地方。下一课跟着一条鱼，看看它对经过的拟饵会有什么反应。",
+    answer: 0, yes: "对。近岸也有值得探索的地方。下一个练习跟着一条鱼，看看它对经过的拟饵会有什么反应。",
     retry: "再看第三幅图。两次抛投的方向不同，饵就经过了不同的水。"
   },
   {
@@ -76,11 +76,11 @@ const foundations = [
   },
   {
     id: 12, name: "复盘一次空军", title: "十竿没口，下一竿用来验证什么？",
-    scene: "草边案例结束了。把“今天钓不到”拆成三栏：亲眼看到了什么、还不知道什么、下一竿怎么试。先回忆，再选一项可以验证的改变。",
+    scene: "十竿都从明水收回来。对照同一片岸边，先记下搜过的地方，再决定下一竿要验证什么。",
     views: [
-      ["观察", "十竿都从同一片明水收回来，没有看到跟饵，也没感觉到咬口。这是记录。"],
-      ["猜想", "可能漏掉了草边的鱼，也可能当时鱼在别的水层。现在还不能确定是哪一种。"],
-      ["下一竿", "保留同一只饵和收线节奏，把路线移到草缘。记下饵经过哪里、有没有新的反应，下次再对照。"]
+      ["观察", "十次落点很近，回收路线几乎重叠。每次都未见跟饵，也没感觉到咬口。"],
+      ["猜想", "草缘还没搜过，鱼也可能在别的水层。俯视只看平面路线，水深另看侧视。"],
+      ["下一竿", "站在原处，用同一只饵和相同的收线节奏，让饵经过草缘。记下反应出现在回收的哪一段。"]
     ],
     task: "哪一句更适合写进今天的出钓记录？",
     options: ["这片水没有鱼", "同一只饵搜过明水十次，未见跟饵；草缘还没试"],
@@ -97,7 +97,76 @@ const volumes = [
   {name:"自己决定下一竿", goal:"从鱼的习性选路线，把一次空军写成下次能验证的问题。", ids:[5,12]}
 ];
 
+function recapMap(view) {
+  const oldRoute = "#245c65";
+  const newRoute = "#994623";
+  const details = [
+    "十次明水回收从相近的落点回到左侧同一站位，草缘还没搜过。",
+    "明水旧路线和站位不变。草带外缘标为待试，鱼位与水层待验证。",
+    "明水旧路线保留。草缘新路线从右侧落点向左，回到同一岸边站位。"
+  ];
+  const label = (x,y,word,color="#173d3e",anchor="middle") =>
+    `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" font-size="18" font-weight="600" paint-order="stroke" stroke="#edf5df" stroke-width="2" stroke-linejoin="round">${word}</text>`;
+  const returnTraces = Array.from({length:10},(_,i)=>`<path d="M${275+(i%3)*4} ${53+i*1.6} Q154 ${87+i*1.3} 78 151"/>`).join("");
+  const reeds = Array.from({length:9},(_,i)=>{
+    const x=204+i*14, y=[199,191,185,182,185,188,189,194,196][i];
+    return `<path d="M${x-5} ${y+7}q6 -7 0 -13m4 13q6 -8 9 -11 M${x+13} ${y+19}q6 -7 1 -12m4 11q4 -6 10 -8"/>`;
+  }).join("");
+  return `<svg class="recap-map" viewBox="0 0 360 226" role="img" aria-label="俯视示意。${details[view]}">
+    <rect width="360" height="226" fill="#cae5df"/>
+    <path d="M0 0H44C34 29 64 46 49 77S82 126 78 151Q70 168 105 185T143 226H0Z" fill="#e8d6a7"/>
+    <path d="M44 0C34 29 64 46 49 77S82 126 78 151Q70 168 105 185T143 226" fill="none" stroke="#8b805d" stroke-width="2.4"/>
+    <path d="M57 9C53 33 79 50 62 79S91 128 91 151Q90 165 116 175T158 226" fill="none" stroke="#79ada0" stroke-width="1.4"/>
+    <path d="M182 208C198 181 222 165 253 171S325 176 360 202V226H192Z" fill="#a3bf8c"/>
+    <g fill="none" stroke="#4d785a" stroke-width="2.2" stroke-linecap="round">${reeds}</g>
+    ${view===1?`<path d="M168 196C187 167 214 153 253 159S323 163 348 181" fill="none" stroke="${newRoute}" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/>${label(248,147,"待试草缘",newRoute)}`:""}
+    <g fill="none" stroke="${oldRoute}" stroke-width="1.2" opacity=".32">${returnTraces}</g>
+    <path d="M280 60Q154 94 78 151" fill="none" stroke="${oldRoute}" stroke-width="2.4"/>
+    <path d="M171 92l-9 10 14 1" fill="none" stroke="${oldRoute}" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="280" cy="60" r="5" fill="#f5f7e7" stroke="${oldRoute}" stroke-width="2.4"/>
+    ${view===2?`<path data-recap-route d="M312 148Q196 153 78 151" fill="none" stroke="${newRoute}" stroke-width="3" stroke-dasharray="7 5"/>
+      <path d="M255 145l-12 5.5 12 5" fill="none" stroke="${newRoute}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="312" cy="148" r="5" fill="#f5f7e7" stroke="${newRoute}" stroke-width="2.4"/>
+      ${label(312,133,"草缘落点",newRoute)}
+      <circle data-recap-lure r="6" visibility="hidden" fill="${newRoute}" stroke="#fff4d8" stroke-width="2"/>`:""}
+    <path d="M69 151h-18v-19" fill="none" stroke="#725f39" stroke-width="1.7"/>
+    <circle cx="78" cy="151" r="7" fill="#fff5db" stroke="#173d3e" stroke-width="2.3"/>
+    <circle cx="78" cy="151" r="2.6" fill="#173d3e"/>
+    ${label(12,126,"岸边站位","#503c24","start")}
+    ${label(151,62,"明水")}
+    ${label(277,39,"明水落点",oldRoute)}
+    ${label(206,123,"10 次回收",oldRoute)}
+    ${label(242,212,"草带","#294d2f")}
+  </svg>`;
+}
+
+function playRecapRoute(map,button) {
+  if(button.getAttribute("aria-disabled")==="true") return;
+  const route=map.querySelector("[data-recap-route]");
+  const lure=map.querySelector("[data-recap-lure]");
+  const length=route.getTotalLength();
+  const started=performance.now();
+  button.setAttribute("aria-disabled","true");
+  button.textContent="正在回收";
+
+  function draw(now) {
+    if(!map.isConnected) return;
+    const progress=Math.min((now-started)/2200,1);
+    const {x,y}=route.getPointAtLength(progress*length);
+    lure.setAttribute("transform",`translate(${x} ${y})`);
+    lure.setAttribute("visibility","visible");
+    if(progress<1) requestAnimationFrame(draw);
+    else {
+      button.removeAttribute("aria-disabled");
+      button.textContent="重播新路线";
+    }
+  }
+
+  draw(started);
+}
+
 function foundationDrawing(id, view) {
+  if(id===12) return recapMap(view);
   const bed=line("M0 187Q150 174 330 195T660 184","#98b6a1",4);
   const minnow=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-31 0Q-9 -19 28 -2Q12 15 -31 4L-40 12L-38 -8Z" fill="#e4c881" stroke="#253e41" stroke-width="3"/><circle cx="18" cy="-3" r="3" fill="#18383b"/><path d="M25 3l13 9 -4 3 -15 -9" fill="#a4d9df"/></g>`;
   let art;
@@ -114,24 +183,36 @@ function foundationDrawing(id, view) {
     art=line("M10 154H308L395 193H650","#a8b59e",7)+line("M387 146Q480 137 650 146",aqua,3)+
       '<circle cx="165" cy="83" r="12" fill="#f3ca8d"/>'+line("M164 97v32m0-21l27 4m-27 17l-11 23m11-23 13 23",silver,6)+line("M190 114l59-56",amber)+caption([150,300,492][view],36,["脚下能否站稳？","挥竿空间够吗？","饵会经过哪里？"][view]);
   } else {
-    const points=id===11?[[460,90],[449,146],[288,126]]:[[480,117],[342,122],[450,153]];
+    const points=[[460,90],[449,146],[288,126]];
     const [x,y]=points[view];
     art=bed+line(`M35 47Q140 74 ${x-12} ${y}`,aqua,3)+minnow(x,y)+caption(329,35,foundations.find(f=>f.id===id).views[view][0],amber);
-    if(id===12)art+=bass(183,156);
   }
   return frame(art,foundations.find(f=>f.id===id).views[view][1]);
 }
 
 function foundationLesson(lesson) {
-  plate(lesson.name,"按顺序点图下的动作",foundationDrawing(lesson.id,0));
+  const recap=lesson.id===12;
+  plate(lesson.name,recap?"俯视 · 箭头指向岸边":"按顺序点图下的动作","");
   const explanation=document.createElement("p");
   explanation.className="scene-note";
   $("figure").after(explanation);
+  const playback=recap?document.createElement("div"):null;
+  if(playback){
+    playback.className="recap-playback";
+    $("tools").after(playback);
+  }
   const select=i=>{
     $("figure").innerHTML=foundationDrawing(lesson.id,i);
     explanation.textContent=lesson.views[i][1];
     showLegacyTheory(i);
     [...$("tools").children].forEach((button,index)=>button.setAttribute("aria-pressed",index===i));
+    if(playback){
+      playback.replaceChildren();
+      if(i===2 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+        const map=$("figure").querySelector("svg");
+        const button=action("播放新路线",()=>playRecapRoute(map,button),playback);
+      }
+    }
   };
   lesson.views.forEach(([label],i)=>action(label,()=>select(i),$("tools")));
   select(0);

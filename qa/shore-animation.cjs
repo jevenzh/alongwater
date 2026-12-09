@@ -7,7 +7,9 @@ const base = new URL(process.argv[2] || "http://localhost:8000/");
 async function verify(page) {
   await page.clock.install();
   await page.goto(new URL("#outline", base).href);
-  await page.getByRole("link", { name: "从岸边一竿开始 →" }).click();
+  await page.locator('#outline a[href="#academy"]').click();
+    await page.locator(".directory-group summary").filter({hasText:"配套练习"}).click();
+    await page.locator('#outline a[href="#pilot/shore"]').click();
   const stage = page.locator(".shore-stage");
   const scrub = stage.getByRole("slider", { name: "演示进度" });
   await scrub.waitFor();

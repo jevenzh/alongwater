@@ -1,6 +1,6 @@
 # 沿水 · 路亚交互教材
 
-中文十五卷路亚教材，从零基础的「岸边一竿 → 桌上一整套 → 拿起一支鱼竿」进入。初学路线引导读者认识装备、装配和第一次无钩练习，再按场景深入读水、辨鱼、控饵和出钓复盘。
+中文十五卷路亚教材。六课入门路线从同伴五竿没口开始，经过装备辨认、无钩近投和第六竿判断，最后写下自己的岸钓决定。完成入门后可按主题继续专题课程，或回看第一次岸钓手记。
 
 本仓库只包含教材。页面、脚本、字体和图片都在仓库根目录，并用相对路径互相引用。
 
@@ -29,13 +29,21 @@ python3 -m http.server 8000
 
 ## 浏览器检查
 
-安装 Playwright，或用 `NODE_PATH` 指向已有安装。使用本机 Chrome 时设置 `BROWSER_CHANNEL=chrome`。脚本默认打开上面的本地地址；也可以把别的地址作为第一个参数传入。
+安装 Playwright，或用 `NODE_PATH` 指向已有安装。使用本机 Chrome 时设置 `BROWSER_CHANNEL=chrome`。常规检查默认打开上面的本地地址，也可把别的预览地址作为第一个参数传入。
 
 ```sh
+node qa/beginner.cjs
+node qa/outing.cjs
 node qa/pilot.cjs
 node qa/shore-animation.cjs
 node qa/academy.cjs
 node qa/atlas.cjs
+```
+
+备份检查需要一个通过 `127.0.0.1` 访问的本地 HTTP 预览：
+
+```sh
+node qa/backup.cjs http://127.0.0.1:8000/
 ```
 
 ## 部署
