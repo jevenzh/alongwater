@@ -7,7 +7,8 @@ globalThis.alongwaterLabs = (() => {
     { id: "rigs", tag: "实验 03 · 钓组解剖", name: "钓组水下试水槽", desc: "对比德州滑动/固定铅、卡罗、倒钓、自由钓组与 Ned 蘑菇头，实时观察铅饵分离与防挂代价。" },
     { id: "contact", tag: "实验 04 · 辨口实战", name: "扬竿还是等一拍？", desc: "先遮住水下画面，只看竿尖、鱼线入水点与水面变化做判断，再掀开帘子核对水下真相。" },
     { id: "tackle", tag: "实验 05 · 装备配平", name: "装备配平与线号工作台", desc: "按目标鱼种一键配平竿、轮、PE号/mm/lb、前导与拟饵，实时校验饵重、单圈收线与过环结。" },
-    { id: "vision", tag: "实验 06 · AI 活教材", name: "拍装备、拍线结、读实景", desc: "导入或拍摄你的鱼竿铭文、线结近照或实景岸线，建立个人装备档案并获得苏格拉底式复核。" }
+    { id: "vision", tag: "实验 06 · AI 活教材", name: "拍装备、拍线结、读实景", desc: "导入或拍摄你的鱼竿铭文、线结近照或实景岸线，建立个人装备档案并获得苏格拉底式复核。" },
+    { id: "species", tag: "实验 07 · 辨鱼与专攻", name: "实景辨鱼与七大鱼种专攻", desc: "用 CC 实景鱼照练就野外辨种眼力（含反光残影防误判题），并速查七大目标鱼专属装备、饵路节奏与安全控鱼。" }
   ];
 
   const AUDIO = (() => {
@@ -1530,6 +1531,370 @@ globalThis.alongwaterLabs = (() => {
     return () => {};
   }
 
+  // =========================================================================
+  // LAB 7: REAL-PHOTO SPECIES FIELD ID & 7-SPECIES TACTICAL PLAYBOOK
+  // =========================================================================
+  function renderSpeciesLab(container) {
+    const SPECIES = [
+      {
+        id: "bass",
+        name: "大口黑鲈",
+        latin: "Micropterus salmoides / M. nigricans",
+        alias: "加州鲈、大嘴鲈",
+        lesson: "#academy/species-bass",
+        photo: "media/species/bass.jpg",
+        credit: "Totti · CC BY-SA 4.0（Wikimedia Commons）",
+        idMarks: [
+          "闭口侧视，上颌口角向后明显超过眼睛后缘",
+          "背鳍前后两段之间有一道清晰深缺刻",
+          "体侧常具一条暗色纵带，背部呈橄榄绿至深褐"
+        ],
+        window: "草缘、倒木、陡坎与桥墩阴影；春末至秋初晨昏活性高，水温偏低时退至深坎缓动。",
+        tackle: "ML–M 调 1.98–2.13 m 竿 · 2500 型纺车或水滴轮 · 0.8–1.5 号 PE + 8–12 lb 碳前导（或 8–12 lb 碳线）",
+        lures: [
+          { name: "悬停米诺（6–10 g）", cadence: "草缘外侧「抽-抽-停 2–4 秒」，停顿瞬间最易触发吸食咬口。" },
+          { name: "无铅面条虫 Wacky / 软虫", cadence: "抛向草洞或倒木旁完全松线自由颤沉，紧盯水面主线横移或绷直。" },
+          { name: "带挡豆德州 / 撞底 Crank", cadence: "重草区推近挡豆穿草慢跳；硬石斜坡用 Crank 撞石后停 1 秒靠偏转诱咬。" }
+        ],
+        hookset: "软虫见线横移先压竿快收虚线再果断刺鱼；中鱼压低竿尖向侧面控离草区防跳水洗鳃甩钩。大鱼单手控下颌时另一手务必托腹。",
+        pitfalls: "1) 连续快收不给停顿窗口；2) 带着大段松线垂直猛抽导致刺不透且诱发洗鳃；3) 单手水平悬空折伤大鱼下颌。"
+      },
+      {
+        id: "culter",
+        name: "翘嘴鲌",
+        latin: "Chanodichthys erythropterus",
+        alias: "白鱼、翘嘴红鲌",
+        lesson: "#academy/species-culter",
+        photo: "media/species/culter.jpg",
+        credit: "OpenCage · CC BY-SA 2.5（Wikimedia Commons）",
+        idMarks: [
+          "下颌厚而显著向上翘起，口裂接近竖直（典型上位口）",
+          "体形细长侧扁、银白反光强，腹棱明显",
+          "尾鳍深叉，偏爱中上层开阔水域追击饵鱼"
+        ],
+        window: "黎明、黄昏、起风亮水风口、大坝进水口与夜间灯光区；常随银鱼、麦穗等饵鱼群移动。",
+        tackle: "L–ML 调 2.1–2.4 m 远投竿 · 2500–3000 型轮 · 0.6–1.0 号 PE + 6–10 lb 碳前导",
+        lures: [
+          { name: "金属亮片（7–15 g）", cadence: "扇形由浅至深读秒搜索，匀收中穿插 1–2 秒停收闪摆飘落，大量咬口发生在下摆一瞬。" },
+          { name: "水面铅笔 / 浅泳细长米诺", cadence: "晨昏水面有炸花或小鱼逃散时，以连贯 Z 字狗步或匀收加短加速切过鱼群外侧。" },
+          { name: "沉水 VIB（10–14 g）", cadence: "无水面动静或顶风远投时，按 3/5/7 秒分水层匀速搜索中层与斜坡上方。" }
+        ],
+        hookset: "泄力保持顺滑余量，中鱼顺势向侧面平扫绷紧即可，切忌锁死泄力或原地暴力扬竿拉豁薄唇；抄网托起湿手快放。",
+        pitfalls: "1) 泄力过紧+暴力扬竿频繁拉豁嘴角跑鱼；2) 一直死守同一表层不读秒切中层；3) 离水干手擦掉银鳞导致放流死亡。"
+      },
+      {
+        id: "mandarin",
+        name: "鳜",
+        latin: "Siniperca chuatsi",
+        alias: "桂鱼、桂花鱼",
+        lesson: "#academy/species-mandarin",
+        photo: "media/species/mandarin.jpg",
+        credit: "Fredlyfish4 · CC BY-SA 4.0（Wikimedia Commons）",
+        idMarks: [
+          "体侧扁而背部高隆，口裂大、下颌明显突出",
+          "体侧布满大小不一的不规则深色云状斑块，吻端常有穿眼暗带",
+          "背鳍前部具粗锐硬棘，鳃盖后缘锐利"
+        ],
+        window: "乱石坝脚、石堆外缘、陡坎底部与桥墩缓水底层；黄昏与夜间更易离石缝伏击，白天深藏阴暗底缝。",
+        tackle: "ML–M 调高感度快调竿 · 2500 型轮或水滴轮 · 0.8–1.2 号 PE + 8–12 lb 耐磨碳前导",
+        lures: [
+          { name: "3.5–10 g 铅头钩 + 2.5–3.5 寸卷尾/T尾软鱼", cadence: "紧贴石堆外缘慢拖 + 15–30 cm 低幅小跳 + 落地停 2–3 秒，咬口多在落地停顿瞬间。" },
+          { name: "防挂德州 / 自由钓组（Free Rig）", cadence: "乱石密布易挂底处使用，触石时轻抖竿尖翻越石面，切勿生拉硬扯。" },
+          { name: "倒钓钓组（Drop Shot）", cadence: "低温或鱼口极轻时，铅坠定点贴底，原地高频微抖让软鱼在石旁 20 cm 悬停诱咬。" }
+        ],
+        hookset: "停顿期感线突然一沉或横向微移，先收紧余线立刻向斜上方果断刺鱼并把鱼头抬离乱石防钻缝。务必用控鱼器+长嘴钳摘钩，严禁徒手抓背或插鳃！",
+        pitfalls: "1) 收线太快让饵飘离底层脱离伏击区；2) 触石硬扯导致频繁挂底断组；3) 徒手抓鱼被背鳍硬棘或锋利鳃盖割伤。"
+      },
+      {
+        id: "snakehead",
+        name: "乌鳢",
+        latin: "Channa argus",
+        alias: "黑鱼、财鱼、生鱼",
+        lesson: "#academy/species-snakehead",
+        photo: "media/species/snakehead.jpg",
+        credit: "Brian Gratwicke · CC BY 2.0（Wikimedia Commons）",
+        idMarks: [
+          "体呈长圆筒形，头部扁平狭长如蛇，具细密鳞片",
+          "背鳍与臀鳍均极长且轮廓连续，直延至尾柄附近",
+          "体侧具两列不规则深色斑块，能上浮呼吸空气"
+        ],
+        window: "荷塘、浮萍、菱角与浅水密草缺口；温暖季节白天亦可活性高，注意区分换气冒泡与真实捕食。",
+        tackle: "MH–H 重障竿或雷强竿 · 高强度水滴轮/鼓轮 · 2.0–3.0 号强韧 PE（重草常直绑少接头）",
+        lures: [
+          { name: "空心防挂雷蛙（10–18 g）", cadence: "拖过草面滑入明水草窗后停顿 2–4 秒并原地轻颤，诱发水下垂直冲顶炸水。" },
+          { name: "带挡豆重铅德州软虫", cadence: "草洞或水草外缘低活性不炸水时，穿入草缝贴底小跳停顿。" },
+          { name: "防挂复合旋转亮片（Spinnerbait）", cadence: "稀疏水草与浅滩边缘中慢速匀收，靠金属叶片震动吸引伏击。" }
+        ],
+        hookset: "核心铁律：雷蛙炸水后压低竿尖给 1–2 秒让线，待线走直或手感变沉再全力横扫刺鱼并靠重竿腰力直接拔出草团。满口犬齿严禁徒手伸嘴，必须用控鱼器+开口器+摘钩钳！",
+        pitfalls: "1) 听到炸水毫秒间抢抽导致打空率极高；2) 竿线偏软让鱼钻回密草缠成草球脱钩；3) 徒手捏下颌被锋利犬齿严重咬伤。"
+      },
+      {
+        id: "opsariichthys",
+        name: "马口鱼",
+        latin: "Opsariichthys bidens（实拍为同属代表种 O. uncirostris）",
+        alias: "宽口、桃花鱼、牛仔鱼",
+        lesson: "#academy/species-opsariichthys",
+        photo: "media/species/opsariichthys.jpg",
+        credit: "Σ64 · CC BY 4.0（Wikimedia Commons）",
+        idMarks: [
+          "体细长侧扁，尾鳍深叉，口裂大而向上倾斜",
+          "马口鱼属标志特征：上下颌缘具互相嵌合的凹凸结构（“马口”）",
+          "体侧常具浅蓝/灰褐竖纹，繁殖期雄鱼婚姻色鲜明（淡色个体仍以口型为准）"
+        ],
+        window: "清浅砂石溪流急滩、流缝、砾石后缓水包与水库入水口；清晨与傍晚水面截食落水昆虫与小鱼频繁。",
+        tackle: "1.5–1.8 m UL 微物竿 · 1000 型轻轮 · 0.3–0.4 号 PE + 3–4 lb 细碳前导",
+        lures: [
+          { name: "1.5–3.5 g 微物单钩亮片 / 瓜子亮片", cadence: "从下游隐蔽站位抛向斜上游，略快于水速收回并配轻腕微颤，切过逆流鱼头前方。" },
+          { name: "35–45 mm 沉水溪流米诺", cadence: "急流流缝与深潭边缘连续轻点高频小抽，模拟顺流冲下的受伤小鱼。" },
+          { name: "小型复合旋转亮片（1.8–3 g）", cadence: "缓流浅滩与树荫下匀速慢收，靠稳定旋转闪光与水压吸引追击。" }
+        ],
+        hookset: "紧线感顿只需轻抬手腕即可刺稳，切忌大力扬竿把小鱼甩飞上岸。强烈建议换装无倒刺单钩，全程湿手、尽量在水中快速摘钩放流。",
+        pitfalls: "1) 站在上游大步涉水或抛重饵巨响惊散全滩鱼群；2) 顺流死快收导致小饵被水流冲浮失泳；3) 干手抓鱼或使用大三本倒刺钩造成溪流鱼伤亡。"
+      },
+      {
+        id: "seabream",
+        name: "黑棘鲷",
+        latin: "Acanthopagrus schlegelii",
+        alias: "黑鲷、黑格",
+        lesson: "#academy/species-black-seabream",
+        photo: "media/species/seabream.jpg",
+        credit: "Rakurakuda · CC BY-SA 4.0（Wikimedia Commons，经裁切）",
+        idMarks: [
+          "体高而侧扁、银灰带金属光泽，体侧隐约可见数条暗色竖纹",
+          "单一连续背鳍，前部具粗壮锋利的黑色硬棘",
+          "颌侧具强健臼齿，专攻底栖虾蟹、贝类与藤壶"
+        ],
+        window: "涨落潮活水期（尤以涨七分至退三分常见），聚集于礁沙接缝、防波堤脚、桥墩蚝桩与河口半咸水沙泥底。",
+        tackle: "2.1–2.4 m L–ML 咸水根钓/黑鲷竿 · 2000–2500 型耐腐轮 · 0.6–0.8 号 PE + 8–10 lb 耐磨碳前导",
+        lures: [
+          { name: "3–7 g 自由钓组（Free Rig）+ 2–3 寸虾蟹软饵", cadence: "随潮水贴底极慢拖行，触底停顿 2–3 秒并原地微抖虾须，模仿小蟹小虾贴底爬行。" },
+          { name: "底栖防挂铅头钩 + 蟹形软饵", cadence: "礁沙交界与防波堤脚小步轻跳，保持克重刚好能感底又不卡死礁缝。" },
+          { name: "小型沉水铅笔 / 贴底微铁（5–8 g）", cadence: "浅滩活水活跃期缓慢切底平收，偶作轻抽停顿。" }
+        ],
+        hookset: "忍过最初一两下臼齿试探轻啄（“哒哒”感），待主线稳沉走直再果断刺鱼并第一时间把鱼带离锋利蚝桩。背鳍硬棘极锐利切勿徒手压背；咸水作钓后低水压淡水冲洗装备。",
+        pitfalls: "1) 见第一下轻啄就急抽导致频繁空竿；2) 停潮死水期硬守不换潮位；3) 中鱼放任其钻回蚝桩秒切前导，或忘记淡水冲洗导致渔轮锈蚀。"
+      },
+      {
+        id: "mullet",
+        name: "鲻",
+        latin: "Mugil cephalus",
+        alias: "乌鱼、乌头、白眼鲻",
+        lesson: "#academy/species-flathead-mullet",
+        photo: "media/species/mullet.jpg",
+        credit: "Diego Delso · CC BY-SA 4.0（Wikimedia Commons）",
+        idMarks: [
+          "体呈延长纺锤形，头较宽平、嘴小而近吻端下方",
+          "背缘平直，具备两个前后明显分离的背鳍（关键特征）",
+          "体侧具数条细暗纵纹，尾鳍深叉，常成群巡游河口浅滩"
+        ],
+        window: "河口泥沙浅滩、港湾缓流与咸淡水交界；常成群低头啃食底泥碎屑与藻类，或在水面翻身起纹。",
+        tackle: "排查外围掠食鱼用 L–ML 常规装备；若合规专攻鲻鱼正口，需 UL 竿 + 0.3 号 PE + 3 lb 极细碳前导",
+        lures: [
+          { name: "首选策略：搜索鲻群外侧/下方的掠食鱼", cadence: "成群鲻鱼常吸引海鲈、黑棘鲷埋伏四周；若见鱼群惊跳炸散，立刻用米诺/软鱼切过鱼群边缘。" },
+          { name: "0.8–2 g 极轻微物铅头钩 + 小型面条/沙蚕软虫", cadence: "合规专攻机会性开口的鲻时，轻落水顺流极慢飘移，几乎不动，拒绝大水花快收。" },
+          { name: "1–2 g 超微型亮片 / 拟虫饵", cadence: "极缓水流中贴近巡游鱼群前方慢沉经过，只接受正口轻咬。" }
+        ],
+        hookset: "合规与伦理红线：严禁因鲻鱼成群难正口而挂重铅大三本钩暴力抽拉「锚鱼」！只接受正口咬钩，遇到纯滤食不开口鱼群应果断转攻外围掠食鱼或更换标点。",
+        pitfalls: "1) 把泥滩低头啃泥水纹误当掠食鱼炸水；2) 用常规大硬饵快收却抱怨“满河鱼不咬钩”；3) 触碰锚鱼红线造成鱼体撕裂伤亡与违规风险。"
+      }
+    ];
+
+    const QUIZ_ROUNDS = [
+      { species: "bass", mode: "full", prompt: "观察吻端口角位置、背鳍轮廓与体侧暗色纵带，这是哪种目标鱼？", options: ["bass", "snakehead", "mandarin", "unknown"] },
+      { species: "culter", mode: "full", prompt: "注意头部下颌角度、侧扁银体与深叉尾，这是哪种目标鱼？", options: ["opsariichthys", "culter", "mullet", "unknown"] },
+      { species: "unknown", trueSpecies: "bass", mode: "glare", cropStyle: "object-position: 86% 45%; transform: scale(2.35);", prompt: "【野外残影题】水面强反光且只拍到一截尾部轮廓，未见头部、口角与完整背鳍。应如何记录？", options: ["bass", "culter", "snakehead", "unknown"], whyUnknown: "只露出局部尾柄与强水面反光，缺少口型、背鳍缺刻或双背鳍等独立形态证据，野外记录必须先记为「未辨明鱼影」，补全侧面头部/背鳍照后再定种。" },
+      { species: "mandarin", mode: "full", prompt: "观察高隆背部、大口下颌与不规则深色云状斑块，这是哪种目标鱼？", options: ["seabream", "bass", "mandarin", "unknown"] },
+      { species: "snakehead", mode: "full", prompt: "注意扁平蛇形头、长圆筒身形与连续长背鳍/臀鳍，这是哪种目标鱼？", options: ["snakehead", "bass", "mandarin", "unknown"] },
+      { species: "seabream", mode: "full", prompt: "观察高而侧扁的银灰体形与粗壮黑色背鳍硬棘，这是哪种目标鱼？", options: ["mullet", "seabream", "mandarin", "unknown"] },
+      { species: "unknown", trueSpecies: "culter", mode: "glare", cropStyle: "object-position: 10% 52%; transform: scale(2.4);", prompt: "【野外残影题】逆光下仅瞥见一片深叉尾，看不清下颌是否上翘或有无双背鳍。最稳妥的判断是？", options: ["culter", "opsariichthys", "mullet", "unknown"], whyUnknown: "翘嘴鲌、马口鱼、鲻乃至多种海淡水鱼都具有银色体表与深叉尾。单凭尾部残影定种极易误判，应先记为「未辨明鱼影」，下一次尽量补拍侧面头部与背鳍。" },
+      { species: "mullet", mode: "full", prompt: "观察平直背缘上明显分离的两个背鳍与小巧吻端，这是哪种目标鱼？", options: ["culter", "seabream", "mullet", "unknown"] },
+      { species: "opsariichthys", mode: "full", prompt: "观察流线细长体形、大眼与向上倾斜的口裂，属于哪一类溪流目标鱼？", options: ["opsariichthys", "culter", "mullet", "unknown"] },
+      { species: "unknown", trueSpecies: "snakehead", mode: "glare", cropStyle: "object-position: 32% 55%; transform: scale(2.5);", prompt: "【野外残影题】草缝阴影里只闪过一小块深色斑纹，头部与完整背鳍均被遮挡。该如何记账？", options: ["snakehead", "mandarin", "bass", "unknown"], whyUnknown: "阴影和水草会切割斑纹轮廓，乌鳢、斑鳢、鳜乃至大口黑鲈都可能在草影中呈现深色斑块。缺少完整侧身与背鳍连续性证据时，应诚实记为「未辨明鱼影」。" }
+    ];
+
+    const byId = Object.fromEntries(SPECIES.map(s => [s.id, s]));
+    const optLabel = id => id === "unknown" ? "特征不足，先记为未辨明鱼影" : byId[id].name;
+
+    container.innerHTML = `<section class="lab-panel">
+      <h1>实景辨鱼与七大鱼种专攻</h1>
+      <p class="lab-lead">先用真实鱼照（含野外反光/残影防误判题）练出辨种与存疑习惯，再切换「专攻战术卡」速查每一种鱼的起步装备、核心饵路节奏与安全控鱼红线。</p>
+      <div class="lab-pill-row" role="tablist" aria-label="切换辨鱼挑战或专攻战术卡">
+        <button type="button" id="sp-tab-quiz" role="tab" aria-selected="true" aria-pressed="true">实景辨鱼挑战（10 题）</button>
+        <button type="button" id="sp-tab-playbook" role="tab" aria-selected="false" aria-pressed="false">七大鱼种专攻战术卡</button>
+      </div>
+      <div id="sp-quiz-pane"></div>
+      <div id="sp-playbook-pane" hidden></div>
+      <div class="lab-related-links">
+        <a href="#academy/species-bass">进入卷 12 鱼种课 →</a>
+        <a href="#labs/tackle">去装备配平工作台一键配竿线 →</a>
+        <a href="#labs/cast">去水下抛投沙盘练控层节奏 →</a>
+      </div>
+    </section>`;
+
+    const tabQuiz = container.querySelector("#sp-tab-quiz");
+    const tabPlaybook = container.querySelector("#sp-tab-playbook");
+    const quizPane = container.querySelector("#sp-quiz-pane");
+    const playbookPane = container.querySelector("#sp-playbook-pane");
+
+    let activePlaybookId = "bass";
+    let roundIdx = 0, answered = 0, correctCount = 0, streak = 0, roundLocked = false;
+
+    function switchTab(mode, speciesId) {
+      const isQuiz = mode === "quiz";
+      tabQuiz.setAttribute("aria-selected", String(isQuiz));
+      tabQuiz.setAttribute("aria-pressed", String(isQuiz));
+      tabPlaybook.setAttribute("aria-selected", String(!isQuiz));
+      tabPlaybook.setAttribute("aria-pressed", String(!isQuiz));
+      quizPane.hidden = !isQuiz;
+      playbookPane.hidden = isQuiz;
+      if (!isQuiz) {
+        if (speciesId && byId[speciesId]) activePlaybookId = speciesId;
+        renderPlaybook();
+      }
+    }
+
+    tabQuiz.onclick = () => switchTab("quiz");
+    tabPlaybook.onclick = () => switchTab("playbook");
+
+    function renderQuizRound() {
+      roundLocked = false;
+      const r = QUIZ_ROUNDS[roundIdx];
+      const photoSpec = byId[r.species === "unknown" ? r.trueSpecies : r.species];
+      const isGlare = r.mode === "glare";
+      quizPane.innerHTML = `
+        <div class="lab-telemetry">
+          <div class="lab-stat"><small>当前进度</small><strong>第 ${roundIdx + 1} / ${QUIZ_ROUNDS.length} 题</strong></div>
+          <div class="lab-stat"><small>累计正确</small><strong id="sp-stat-acc">${correctCount} / ${answered}</strong></div>
+          <div class="lab-stat"><small>当前连对</small><strong id="sp-stat-streak">${streak}</strong></div>
+          <div class="lab-stat"><small>场景类型</small><strong>${isGlare ? "野外反光/遮挡" : "清晰侧照"}</strong></div>
+        </div>
+        <div class="species-photo-frame${isGlare ? " is-glare" : ""}" id="sp-photo-frame">
+          <img src="${photoSpec.photo}" alt="实景辨鱼题图 ${roundIdx + 1}" style="${isGlare ? r.cropStyle : ""}">
+          ${isGlare ? '<span class="species-glare-badge">野外遮挡 / 反光视场</span>' : ""}
+        </div>
+        <p class="species-quiz-prompt"><strong>${r.prompt}</strong></p>
+        <div class="species-quiz-options" id="sp-opts">
+          ${r.options.map(id => `<button type="button" data-ans="${id}">${optLabel(id)}</button>`).join("")}
+        </div>
+        <div class="lab-readout" id="sp-feedback" aria-live="polite">仔细核对口型、背鳍与体形比例后再作答；若关键特征被遮挡或反光掩盖，请果断选择「未辨明鱼影」。</div>
+        <div class="lab-controls">
+          <button type="button" class="lab-primary" id="sp-next" hidden>${roundIdx < QUIZ_ROUNDS.length - 1 ? "下一题 →" : "重新开始一轮"}</button>
+          <button type="button" id="sp-open-playbook" hidden>查看该鱼专攻战术卡 →</button>
+        </div>`;
+
+      const frame = quizPane.querySelector("#sp-photo-frame");
+      const img = frame.querySelector("img");
+      const fb = quizPane.querySelector("#sp-feedback");
+      const nextBtn = quizPane.querySelector("#sp-next");
+      const pbBtn = quizPane.querySelector("#sp-open-playbook");
+
+      quizPane.querySelectorAll("[data-ans]").forEach(btn => {
+        btn.onclick = () => {
+          if (roundLocked) return;
+          roundLocked = true;
+          answered++;
+          const picked = btn.dataset.ans;
+          const ok = picked === r.species;
+          if (ok) { correctCount++; streak++; AUDIO.ping(640, 0.09, "triangle", 0.04); }
+          else { streak = 0; AUDIO.ping(220, 0.14, "sawtooth", 0.03); }
+          const accEl = quizPane.querySelector("#sp-stat-acc");
+          const stEl = quizPane.querySelector("#sp-stat-streak");
+          if (accEl) accEl.textContent = `${correctCount} / ${answered}`;
+          if (stEl) stEl.textContent = String(streak);
+
+          quizPane.querySelectorAll("[data-ans]").forEach(b => {
+            b.disabled = true;
+            if (b.dataset.ans === r.species) b.classList.add("is-correct");
+            else if (b === btn && !ok) b.classList.add("is-wrong");
+          });
+
+          // Reveal uncropped full photo after answering
+          frame.classList.remove("is-glare");
+          img.removeAttribute("style");
+          const badge = frame.querySelector(".species-glare-badge");
+          if (badge) badge.textContent = `全图揭晓：${photoSpec.name}（原题遮挡应记未辨明）`;
+
+          fb.className = "lab-readout " + (ok ? "is-ok" : "is-warn");
+          if (r.species === "unknown") {
+            fb.textContent = (ok ? "✓ 判断严谨！" : "✗ 证据不足，容易误判。") + r.whyUnknown + `（揭晓全图为 ${photoSpec.name} · 摄影：${photoSpec.credit}）`;
+          } else {
+            fb.textContent = (ok ? `✓ 正确！这就是${photoSpec.name}（${photoSpec.latin}）。` : `✗ 本题应为${photoSpec.name}（${photoSpec.latin}）。`) +
+              `关键依据：${photoSpec.idMarks[0]}；${photoSpec.idMarks[1]}。（摄影：${photoSpec.credit}）`;
+          }
+
+          nextBtn.hidden = false;
+          pbBtn.hidden = false;
+          pbBtn.textContent = `查看「${photoSpec.name}」专攻战术卡 →`;
+          pbBtn.onclick = () => switchTab("playbook", photoSpec.id);
+        };
+      });
+
+      nextBtn.onclick = () => {
+        if (roundIdx < QUIZ_ROUNDS.length - 1) {
+          roundIdx++;
+        } else {
+          roundIdx = 0; answered = 0; correctCount = 0; streak = 0;
+        }
+        renderQuizRound();
+      };
+    }
+
+    function renderPlaybook() {
+      const sp = byId[activePlaybookId];
+      playbookPane.innerHTML = `
+        <div class="lab-pill-row" role="group" aria-label="选择目标鱼种">
+          ${SPECIES.map(s => `<button type="button" data-sp="${s.id}" aria-pressed="${s.id === sp.id}">${s.name}</button>`).join("")}
+        </div>
+        <div class="species-playbook-hero">
+          <div class="species-photo-frame">
+            <img src="${sp.photo}" alt="${sp.name}实景照片">
+          </div>
+          <div class="species-hero-meta">
+            <h2>${sp.name} <small>${sp.latin}</small></h2>
+            <p class="species-alias">常见别称：${sp.alias}</p>
+            <ul class="species-marks">${sp.idMarks.map(m => `<li>${m}</li>`).join("")}</ul>
+            <p class="species-credit">实景照片来源：${sp.credit}</p>
+            <div class="lab-controls">
+              <a class="species-action-link" href="${sp.lesson}">打开本鱼完整课程 →</a>
+              <a class="species-action-link" href="#labs/tackle">去装备工作台配平 →</a>
+            </div>
+          </div>
+        </div>
+        <div class="species-tactic-grid">
+          <article class="species-tactic-card">
+            <h3>黄金窗口与标点</h3>
+            <p>${sp.window}</p>
+            <h3>起步装备基线</h3>
+            <p>${sp.tackle}</p>
+          </article>
+          <article class="species-tactic-card">
+            <h3>三大专攻饵与操作节奏</h3>
+            <ul class="species-lure-list">
+              ${sp.lures.map(l => `<li><strong>${l.name}</strong><span>${l.cadence}</span></li>`).join("")}
+            </ul>
+          </article>
+          <article class="species-tactic-card is-safety">
+            <h3>刺鱼时机与安全控鱼</h3>
+            <p>${sp.hookset}</p>
+          </article>
+          <article class="species-tactic-card is-pitfall">
+            <h3>新手高频翻车点</h3>
+            <p>${sp.pitfalls}</p>
+          </article>
+        </div>`;
+
+      playbookPane.querySelectorAll("[data-sp]").forEach(btn => {
+        btn.onclick = () => {
+          activePlaybookId = btn.dataset.sp;
+          renderPlaybook();
+        };
+      });
+    }
+
+    renderQuizRound();
+    return () => {};
+  }
+
   function render(host, labId) {
     if (!labId) return renderHub(host);
     host.innerHTML = navMarkup(labId);
@@ -1540,6 +1905,7 @@ globalThis.alongwaterLabs = (() => {
     if (labId === "contact") return renderContactLab(body);
     if (labId === "tackle") return renderTackleLab(body);
     if (labId === "vision" && globalThis.alongwaterAI?.renderVisionLab) return globalThis.alongwaterAI.renderVisionLab(body);
+    if (labId === "species") return renderSpeciesLab(body);
     return renderHub(host);
   }
 

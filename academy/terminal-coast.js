@@ -9,13 +9,61 @@
   const tangles=src("Bassmaster · 换钩后检查浮沉及互搭","https://www.bassmaster.com/how-to/news/aaron-martens-talks-hooks/");
   const bream=src("台湾鱼类资料库 · 黑棘鲷的形态、食物与栖所","https://fishdb.sinica.edu.tw/mobi/species.php?science=Acanthopagrus+schlegelii");
   const mullet=src("台湾鱼类资料库 · 鲻的形态、食物与河口栖境","https://fishdb.sinica.edu.tw/chi/species.php?id=381182");
+  const breamPhotoSrc=src("Wikimedia Commons · 黑棘鲷实拍 · Rakurakuda · CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:%E3%82%AF%E3%83%AD%E3%83%80%E3%82%A4.jpg");
+  const mulletPhotoSrc=src("Wikimedia Commons · 鲻实拍 · Diego Delso · CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:M%C3%BAjol_(Mugil_cephalus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2021-09-09,_DD_25.jpg");
   const ink="#173f45",accent="#b85a31",teal="#157a76",silver="#b7cdc8";
   const p=(d,c=ink,w=3,f="none")=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
   const oval=(x,y,rx,ry,c,fill="none",w=4)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke="${c}" fill="${fill}" stroke-width="${w}"/>`;
   const label=(x,y,s,n=19)=>`<text x="${x}" y="${y}" font-size="${n}" font-family="sans-serif" font-weight="650" text-anchor="middle" fill="${ink}">${s}</text>`;
   const panel=(title,d)=>`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${title}" viewBox="0 0 420 188" style="width:100%;height:auto;display:block;max-height:300px"><rect width="420" height="188" rx="12" fill="#fff5df"/>${label(210,29,title,22)}${d}</svg>`;
-  const v=(name,caption,theory,art)=>({name,caption,theory,art});
+  const v=(name,caption,theory,art,mount)=>({name,caption,theory,art,mount});
+  function speciesPhoto(name,file,w,h,crop,alt,caption,theory){
+    return v(name,caption,theory,
+      ()=>`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${alt}" viewBox="0 0 ${w} ${h}"><title>${alt}</title><image width="${w}" height="${h}" href="media/species/${file}"/></svg>`,
+      host=>{
+        const drawing=host.querySelector("svg"), toggle=document.createElement("button");
+        toggle.type="button";
+        toggle.textContent="放大看特征";
+        toggle.setAttribute("aria-pressed","false");
+        toggle.onclick=()=>{
+          const enlarge=toggle.getAttribute("aria-pressed")==="false";
+          drawing.setAttribute("viewBox",enlarge?crop:`0 0 ${w} ${h}`);
+          toggle.setAttribute("aria-pressed",String(enlarge));
+          toggle.textContent=enlarge?"恢复全图":"放大看特征";
+        };
+        host.append(toggle);
+      });
+  }
+  function coastTactic(kind,phase){
+    const water='<rect x="8" y="46" width="404" height="128" rx="9" fill="#bdded4"/>';
+    const bottom=p("M11 152q78-14 161-5t159-1l79 1v24H11Z","#a49375",2,"#d5c49a");
+    if(kind==="bream"){
+      if(phase==="cadence"){
+        return panel("黑棘鲷 · 潮水期礁沙边缘贴底慢拖",water+bottom+
+          p("M54 148l20-34 34 3 16 31",ink,3,"#98a39a")+
+          p("M374 144 Q330 132 296 144 L250 146 Q216 134 186 144 L142 146",accent,4)+
+          label(245,86,"3–7 g 自由钓组/虾蟹软饵 · 轻抖慢拖",16)+
+          label(210,174,"涨落潮活水期，紧贴礁沙接缝与蚝桩外缘",15));
+      }
+      return panel("黑棘鲷 · 等过试探啃咬再稳刺并避蚝壳",water+bottom+
+        p("M54 148l20-34 34 3 16 31",ink,3,"#98a39a")+
+        p("M196 142 Q160 102 104 90",teal,4)+
+        label(238,86,"先感轻啄勿急抽，线稳沉走直再刺鱼",16)+
+        label(210,174,"第一时间带离锋利蚝桩；盐水作钓后低水压淡水冲洗",15));
+    }
+    if(phase==="cadence"){
+      return panel("鲻 · 先辨鱼群下方掠食者，再试微物慢漂",water+bottom+
+        p("M80 96 Q178 82 288 94",teal,3)+
+        p("M346 112 L276 116 L206 112 L134 118",accent,3,'none')+
+        label(215,74,"泥滩滤食群常吸引海鲈/黑鲷埋伏在侧下方",16)+
+        label(210,174,"合法拟饵专攻鲻需用 0.8–2 g 极慢微物，顺流飘落",15));
+    }
+    return panel("鲻 · 合规与伦理红线：严禁锚鱼",water+bottom+
+      p("M106 106 L314 106",accent,4)+
+      label(210,82,"群鱼密集时绝不使用铅坠三本钩暴力抽拉挂鱼",16)+
+      label(210,174,"只接受正口咬钩；不锚鱼、不留伤鱼、核对河口禁钓规则",15));
+  }
   const a=(label,feedback,correct=false)=>({label,feedback,correct});
   const step=(name,title,body,views,question,answers)=>({name,title,body,views,question,answers});
   const lesson=(id,volume,name,title,lead,sources,steps)=>({id,volume,name,title,lead,sources,steps,cards:[]});
@@ -148,8 +196,9 @@
         a("只把软止挡紧贴铅头就一定会有碰珠声","软止挡限制行程，不能代替两个硬件碰撞。")])
     ]),
     lesson("species-black-seabream",12,"河口鱼档案 · 黑棘鲷","石堤边的银灰色高身鱼，会贴在哪里找食？",
-      "黑棘鲷也叫黑鲷，学名 Acanthopagrus schlegelii。借区域鱼类资料的形态与栖所记录，区分鱼形线索和可验证的钓点。",[bream],[
-      step("辨认轮廓","先看身体有多高，再看背鳍是否连续","黑棘鲷侧面较高，身体扁，胸鳍带黄橙色。若只瞥见一抹银光，先留在“未知鱼”这一级；相似鲷类还需更多可见特征。",[
+      "黑棘鲷也叫黑鲷，学名 Acanthopagrus schlegelii。借区域鱼类资料的形态与栖所记录，区分鱼形线索和可验证的钓点。",[bream,breamPhotoSrc],[
+      step("辨认轮廓","先看身体有多高，再看背鳍是否连续","先看实景侧照里锋利的黑色背鳍硬棘与高背轮廓，再对照示意图。若只瞥见一抹银光，先留在“未知鱼”这一级；相似鲷类还需更多可见特征。",[
+        speciesPhoto("实景照片","seabream.jpg",800,483,"15 15 470 310","实拍的黑棘鲷（黑鲷）","黑棘鲷实拍侧照，可见高而侧扁的银灰体形、隐约暗色竖纹与醒目的黑色背鳍硬棘。Rakurakuda 摄，经裁切，CC BY-SA 4.0。","点击「放大看特征」近看背鳍硬棘与鳃盖上缘暗斑：连续单一背鳍前部硬棘粗锐，摘钩时切忌徒手压背，配合高身轮廓可快速与细长海鱼区分。"),
         shapeView("bream",false),shapeView("bream",true)
       ],"逆光下只看到银灰鱼身和叉尾，怎样记观察笔记？",[
         a("结合石堤生境与银灰叉尾特征，直接登记为黑棘鲷","许多海鱼有叉尾和银色体表，这两项不足以定种。"),
@@ -158,11 +207,19 @@
         reefView,flatView
       ],"陌生河口没有岩礁，沙底旁有较缓的水道，黑鲷假设还能保留吗？",[
         a("可保留，先观底质与近底活动","河口沙泥底也在记录内。缺少岩礁仅改变候选位置。",true),
-        a("可以排除，黑棘鲷主要依附礁石缝隙，纯沙泥底很少停留","该种能用多种沿岸栖境，单一地貌不能排除。")])
+        a("可以排除，黑棘鲷主要依附礁石缝隙，纯沙泥底很少停留","该种能用多种沿岸栖境，单一地貌不能排除。")]),
+      step("专攻技法与节奏","黑棘鲷用臼齿啃食底栖甲壳，怎样贴底搜又不错过咬口？","实战起步基线：2.1–2.4 m L–ML 咸水根钓/黑鲷竿配 0.6–0.8 号 PE 加 8–10 lb 耐磨碳前导。把握涨落潮活水窗口期，优先用 3–7 g 自由钓组（Free Rig）或底栖铅头钩配 2–3 寸虾蟹软饵，在礁沙接缝、防波堤脚与蚝桩外缘极慢贴底拖行加原地微抖。",[
+        v("标配手法与饵路","贴底慢拖加短停微抖，模仿受惊小虾或小蟹沿底爬行。","黑棘鲷并非高速追泳型猎手，多数咬口发生在活水潮期虾蟹软饵贴底缓慢滑行、或自由钓组铅触底后软饵缓沉的 2–3 秒内。配重以刚能感知潮水贴底为宜，过重容易塞进礁缝挂底。",()=>coastTactic("bream","cadence")),
+        v("刺鱼时机与安全控鱼","忍过最初一两下试探轻啄，等主线稳沉走直再果断刺鱼，随即控离蚝桩。","黑棘鲷常用门齿和臼齿先试探钳咬软饵尾须，见轻啄就猛抽容易空竿。中鱼后它会第一时间扎向锋利的蚝壳与礁石，必须靠碳前导耐磨度与持续侧向拉力带出障碍区；咸水作钓后务必用低水压淡水冲洗渔轮与导环。",()=>coastTactic("bream","landing"))
+      ],"用自由钓组虾蟹软饵在涨潮礁沙接缝慢拖，竿尖先传来两下轻微“哒哒”试探，随后主线平稳变沉向外游走，何时刺鱼最稳？",[
+        a("第一下“哒”声刚传到指尖立刻全力猛抽","黑棘鲷常先试探咬住虾须或钳子，急抽极易把饵直接从嘴边拉走。"),
+        a("等主线稳沉走直、确认含稳钩身时果断刺鱼并带离礁石","忍过试探期在持续拉重瞬间刺鱼，中鱼率高，同时第一时间防钻蚝桩磨线。",true),
+        a("继续放线五秒让鱼把饵拖进礁石缝里再收紧","黑棘鲷钻入礁缝或蚝桩极易秒切前导，不能放任它进障碍。")])
     ]),
     lesson("species-flathead-mullet",12,"河口鱼档案 · 鲻","浅滩上整群细长银鱼，真的在追小鱼吗？",
-      "鲻也叫乌鱼，学名 Mugil cephalus。地方记录把体形、背鳍和食物分开描述，在现场也分开观察。",[mullet],[
-      step("辨认分鳍","一条平顺的背缘上，哪里出现第二个背鳍？","鲻体形延长，头较宽，嘴小，两个背鳍前后分离。侧身经过时同时找两个基部，别把水面反光当成分鳍。",[
+      "鲻也叫乌鱼，学名 Mugil cephalus。地方记录把体形、背鳍和食物分开描述，在现场也分开观察。",[mullet,mulletPhotoSrc],[
+      step("辨认分鳍","一条平顺的背缘上，哪里出现第二个背鳍？","先看水下实拍中明显分离的两个背鳍与体侧细纵纹，再对照轮廓图。侧身经过时同时找两个基部，别把水面反光当成分鳍。",[
+        speciesPhoto("实景照片","mullet.jpg",960,448,"360 100 390 195","水下侧拍的鲻（乌鱼）","鲻水下侧照，纺锤形银体、平直背缘、小口与前后明显分离的两个背鳍清晰可辨。Diego Delso 摄，CC BY-SA 4.0。","点击「放大看特征」聚焦背部：第一与第二背鳍之间隔着一段明显裸露背缘，配以小巧吻端与深叉尾，是野外快速区分鲻科与鲈形目鱼类的关键证据。"),
         shapeView("mullet",false),shapeView("mullet",true)
       ],"同一群鱼几次翻身，只有一次看见短短一片鳍，能具体判到鲻吗？",[
         a("证据有限，继续看双背鳍和头部","鱼鳍可能贴伏，也有近似种。多种特征相符才提高把握。",true),
@@ -172,6 +229,13 @@
       ],"一群疑似鲻鱼在浅滩缓慢移动、鱼嘴反复向下，你的表层饵无人追，如何记录？",[
         a("马上认定这片水里没有鱼","目视已记录鱼群；问题是鱼群的行为与你的呈现是否匹配。"),
         a("记录可能在底面取食，另找主动追逐证据","这种行为与在沉积物中觅食相符；仅凭水纹不能判定追猎。",true)]),
+      step("专攻技法与节奏","河口遇上成群鲻鱼，路亚该怎么应对才有效又守规？","面对大群鲻鱼，先做生态判断：鲻以底泥碎屑、藻类与小型生物为主，并非典型追食大拟饵的掠食鱼。实战第一思路往往是搜索鲻鱼群边缘或下方的掠食鱼（如海鲈、黑棘鲷）；若在合规水域专攻机会性开口的鲻，则需切入 0.8–2 g 极轻微物（UL 竿 + 0.3 PE + 微型软虫/小亮片）极慢顺流飘落。",[
+        v("标配手法与饵路","先排查鱼群外侧与下方是否有掠食鱼伏击，专攻鲻时改用超轻极慢微物。","大型鲻鱼群本身就是河口天然的聚鱼信号：若见鱼群突然向同一方向惊跳炸散，往往说明外围有掠食鱼在驱赶。若确认专攻鲻鱼正口，必须用极小尺寸饵轻落水、几乎静止顺流飘移，而非快收硬饵。",()=>coastTactic("mullet","cadence")),
+        v("合规边界与伦理红线","绝不因鲻鱼成群难正口就换重铅三本钩暴力抽拉锚鱼。","锚鱼（挂鱼）不仅在多数禁捕与休闲垂钓管理办法中被明确列为禁用钩法，也会造成大量鱼体撕裂伤亡。路亚钓者遇到不开口的滤食鱼群，要么调整为极细微物求正口，要么转攻外围掠食鱼或更换标点，守住正口作钓底线。",()=>coastTactic("mullet","landing"))
+      ],"河口浅滩聚满上百条慢游的鲻鱼，常规米诺毫无反应，同伴建议挂上重铅大三本钩快抽直接挂几条，你该如何决策？",[
+        a("拒绝锚鱼，改观察鱼群外侧有无掠食鱼动静，或用超轻微物求正口","守住严禁锚鱼的合规与伦理红线，同时把鱼群当作定位外围掠食鱼或练习极细微物的机会。",true),
+        a("既然鱼群密集且难咬钩，临时挂三本钩抽两竿不算违规","暴力抽拉挂鱼属于典型锚鱼行为，伤鱼率极高且违反休闲垂钓规范。"),
+        a("把米诺换成更重的 30 g 铁板在鱼群正中央高速抽跳","重铁板在浅滩鱼群中高速抽跳既难引发鲻鱼正口，又极易造成误挂伤鱼。")])
     ]),
     lesson("case-estuary-two-feeders",15,"河口专项 · 水面与底缘","同一河口有两群鱼，你要验证哪一种觅食行为？",
       "一个岸段同时有泥滩和碎石交界。把区域鱼类记录当成候选解释，设计一趟能区分它们的观察。",[bream,mullet],[

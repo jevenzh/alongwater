@@ -247,6 +247,194 @@
   -webkit-user-select: none;
   touch-action: none;
 }
+/* Lab 7: Species Field ID & Tactical Playbook */
+.species-photo-frame {
+  position: relative;
+  margin: 14px 0 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f2a2d;
+  border: 1px solid #c4dad2;
+  aspect-ratio: 16 / 9;
+  max-height: 390px;
+}
+.species-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+.species-photo-frame.is-glare img {
+  object-fit: cover;
+}
+.species-photo-frame.is-glare::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(128deg, rgba(255, 252, 232, 0.56) 0%, rgba(255, 255, 255, 0.14) 36%, rgba(16, 48, 52, 0.42) 100%);
+}
+.species-glare-badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 2;
+  background: rgba(16, 48, 52, 0.84);
+  color: #fff6dc;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 99px;
+}
+.species-quiz-prompt {
+  margin: 6px 0 10px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.species-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+.species-quiz-options button {
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid #bfd7ce;
+  background: #f6faf7;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.species-quiz-options button:hover:not(:disabled) {
+  border-color: var(--sea);
+  background: #ebf5f1;
+}
+.species-quiz-options button.is-correct {
+  background: #dff5ea;
+  border: 2px solid #167a54;
+  color: #0e4631;
+  opacity: 1;
+}
+.species-quiz-options button.is-wrong {
+  background: #fdeae3;
+  border: 2px solid #c24b22;
+  color: #6b220e;
+  opacity: 1;
+}
+.species-playbook-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+.species-playbook-hero .species-photo-frame {
+  margin: 0;
+}
+.species-hero-meta h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  color: var(--ink);
+}
+.species-hero-meta h2 small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a6f6b;
+  margin-top: 2px;
+}
+.species-alias {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: #466966;
+}
+.species-marks {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #1e4240;
+}
+.species-credit {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #567774;
+}
+.species-action-link {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #b8d3ca;
+  background: #eef6f2;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.species-action-link:hover {
+  background: #dff0e9;
+}
+.species-tactic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.species-tactic-card {
+  background: #f5faf7;
+  border: 1px solid #cde0d8;
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+.species-tactic-card.is-safety {
+  background: #fdf6ec;
+  border-color: #e4c496;
+}
+.species-tactic-card.is-pitfall {
+  background: #fcf1ed;
+  border-color: #e2b4a2;
+}
+.species-tactic-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.species-tactic-card h3 + p + h3 {
+  margin-top: 12px;
+}
+.species-tactic-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #214543;
+}
+.species-lure-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.species-lure-list li {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #214543;
+}
+.species-lure-list strong {
+  display: block;
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .species-playbook-hero,
+  .species-tactic-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 600px) {
   .lab-controls {
     padding: 8px 10px;
