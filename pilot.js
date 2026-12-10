@@ -123,7 +123,7 @@ function renderPilot(slug,section="pilot",requested=null,returnTo=null){
     }
     const cardsHost=content.querySelector(".pilot-cards");
     book.cards.forEach(id=>pilotButton(cardsHost,pilotCards[id].name,()=>library(-1,id)));
-    const volumeLabMap={1:["打开水下抛投控层沙盘 →","#labs/cast"],3:["打开鱼竿调性弯曲实验 →","#labs/rod-reel"],4:["打开水滴轮刹车炸线实验 →","#labs/rod-reel"],5:["打开线号与装备配平工作台 →","#labs/tackle"],6:["在水下沙盘实测这类拟饵 →","#labs/cast"],7:["拍线结近照体检 →","#labs/vision"],8:["打开钓组水下试水槽 →","#labs/rigs"],9:["打开装备配平工作台 →","#labs/tackle"],10:["在水下沙盘实练控饵节奏 →","#labs/cast"],13:["进入咬口判定实战挑战 →","#labs/contact"]};
+    const volumeLabMap={1:["打开水下抛投控层沙盘 →","#labs/cast"],3:["打开鱼竿调性弯曲实验 →","#labs/rod-reel"],4:["打开水滴轮刹车炸线实验 →","#labs/rod-reel"],5:["打开线号与装备配平工作台 →","#labs/tackle"],6:["在水下沙盘实测这类拟饵 →","#labs/cast"],7:["拍线结近照体检 →","#labs/vision"],8:["打开钓组水下试水槽 →","#labs/rigs"],9:["打开装备配平工作台 →","#labs/tackle"],10:["在水下沙盘实练控饵节奏 →","#labs/cast"],12:["打开实景辨鱼与专攻战术场 →","#labs/species"],13:["进入咬口判定实战挑战 →","#labs/contact"]};
     if(academy && volumeLabMap[book.volume]){
       const [label,href]=volumeLabMap[book.volume];
       const labLink=document.createElement("a");labLink.textContent=label;labLink.href=href;cardsHost.append(labLink);

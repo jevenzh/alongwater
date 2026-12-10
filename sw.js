@@ -1,6 +1,6 @@
 // Alongwater Offline-First Service Worker
 // Caches the core shell on install and runtime-caches every loaded textbook asset for zero-signal riverbank access.
-const CACHE_NAME = "alongwater-live-v2";
+const CACHE_NAME = "alongwater-live-v3";
 const PRECACHE = [
   "./",
   "./index.html",

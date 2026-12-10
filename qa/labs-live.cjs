@@ -11,8 +11,8 @@ async function verify(browser, width, height) {
     if (r.status() >= 400 && new URL(r.url()).origin === base.origin) errors.push("HTTP " + r.status() + " " + r.url());
   });
   try {
-    // 1. Labs hub + all 6 labs load with zero overflow
-    for (const slug of ["", "/cast", "/rod-reel", "/rigs", "/contact", "/tackle", "/vision"]) {
+    // 1. Labs hub + all 7 labs load with zero overflow
+    for (const slug of ["", "/cast", "/rod-reel", "/rigs", "/contact", "/tackle", "/vision", "/species"]) {
       await page.goto(new URL("#labs" + slug, base).href);
       await page.locator("h1").first().waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow on #labs${slug} at ${width}`);
@@ -64,6 +64,33 @@ async function verify(browser, width, height) {
     await page.locator("#ai-settings-dialog[open]").waitFor();
     await page.keyboard.press("Escape");
 
+    // 7b. Species Field ID & 7-Species Tactical Playbook Lab (Lab 7)
+    await page.goto(new URL("#labs/species", base).href);
+    await page.waitForFunction(() => {
+      const img = document.querySelector("#sp-photo-frame img");
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    });
+    await page.locator('[data-ans="bass"]').click();
+    assert.match(await page.locator("#sp-feedback").innerText(), /大口黑鲈/);
+    await page.locator("#sp-tab-playbook").click();
+    await page.locator('[data-sp="snakehead"]').click();
+    await page.waitForFunction(() => {
+      const img = document.querySelector("#sp-playbook-pane .species-photo-frame img");
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    });
+    assert.match(await page.locator("#sp-playbook-pane").innerText(), /雷蛙|炸水让线/);
+
+    // 7c. Volume 12 species lesson: real photo zoom + Step 3 targeted tactics
+    await page.goto(new URL("#academy/species-mandarin", base).href);
+    const zoomBtn = page.locator(".pilot-drawing button").first();
+    await zoomBtn.waitFor();
+    assert.equal(await zoomBtn.innerText(), "放大看特征");
+    await zoomBtn.click();
+    assert.equal(await zoomBtn.getAttribute("aria-pressed"), "true");
+    assert.equal(await zoomBtn.innerText(), "恢复全图");
+    await page.locator(".pilot-steps button", { hasText: "专攻技法与节奏" }).click();
+    assert.match(await page.locator(".pilot-board").innerText(), /铅头钩|控鱼器/);
+
     // 8. Socratic coach on #outing/bank catches missing safety variable
     await page.goto(new URL("#outing/bank", base).href);
     await page.locator('[name="decision"]').fill("直接抛向水面波纹，换大亮片加快速度猛收");
@@ -104,7 +131,7 @@ async function verify(browser, width, height) {
   try {
     await verify(browser, 375, 812);
     await verify(browser, 1280, 900);
-    console.log("All 6 interactive labs, Tackle Twin, Socratic coach, slang atlas search, mirror knots, and responsive checks passed.");
+    console.log("All 7 interactive labs (including Species Field ID & Tactics), Tackle Twin, Socratic coach, slang atlas search, mirror knots, and responsive checks passed.");
   } finally {
     await browser.close();
   }

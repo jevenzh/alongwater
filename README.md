@@ -61,4 +61,4 @@ GitHub Pages 把项目站点发布在 https://jevenzh.github.io/alongwater/ 。�
 
 ## 许可
 
-仓库根目录的 [MIT LICENSE](LICENSE) 适用于教材代码与文档。`fonts/` 中的字体文件另随各自的 SIL Open Font License 声明发布。课程里的两张照片保留原作者与许可：近照为 CC0 1.0，整套照片为 CC BY-SA 3.0。
+仓库根目录的 [MIT LICENSE](LICENSE) 适用于教材代码与文档。`fonts/` 中的字体文件另随各自的 SIL Open Font License 声明发布。课程里的装备实拍保留原作者与许可：近照为 CC0 1.0，整套照片为 CC BY-SA 3.0。`media/species/` 中的七张目标鱼实景照片均取自 Wikimedia Commons 并保留各自原作者与知识共享许可：大口黑鲈（Totti, CC BY-SA 4.0）、翘嘴鲌（OpenCage, CC BY-SA 2.5）、鳜（Fredlyfish4, CC BY-SA 4.0）、乌鳢（Brian Gratwicke, CC BY 2.0）、马口鱼属代表种 *Opsariichthys uncirostris*（Σ64, CC BY 4.0）、黑棘鲷（Rakurakuda, 经裁切, CC BY-SA 4.0）、鲻（Diego Delso, CC BY-SA 4.0）。
