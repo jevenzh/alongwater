@@ -35,6 +35,8 @@ python3 -m http.server 8000
 node qa/beginner.cjs
 node qa/outing.cjs
 node qa/outing-safety.cjs
+node qa/sw-coach.cjs
+node qa/sw-coach-browser.cjs
 node qa/pilot.cjs
 node qa/shore-animation.cjs
 node qa/academy.cjs

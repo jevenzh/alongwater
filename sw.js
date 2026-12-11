@@ -1,6 +1,7 @@
 // Alongwater Offline-First Service Worker
 // Caches the core shell on install and runtime-caches every loaded textbook asset for zero-signal riverbank access.
 const CACHE_NAME = "alongwater-live-v3";
+const COACH_VERSION = "?v=2";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -10,15 +11,17 @@ const PRECACHE = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async cache => {
+      // Do not activate the new worker until the fixed coach is available offline.
+      await cache.add("./ai-coach.js" + COACH_VERSION);
+      await cache.addAll(PRECACHE).catch(() => {});
+    }).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    self.clients.claim()
   );
 });
 
@@ -27,6 +30,21 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith("/ai-coach.js")) {
+    // Old shells must not run the known-unsafe coach, even if it is cached.
+    if (url.search !== COACH_VERSION) {
+      event.respondWith(Promise.resolve(Response.error()));
+      return;
+    }
+    event.respondWith(
+      fetch(req).then(async res => {
+        if (res.ok) await (await caches.open(CACHE_NAME)).put(req, res.clone());
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
 
   // Fonts and images: cache-first
   if (/\.(woff2|jpg|jpeg|png|webp|svg)$/i.test(url.pathname)) {
