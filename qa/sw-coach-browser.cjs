@@ -1,4 +1,4 @@
-// Upgrade an actual production-baseline worker, then reopen the lesson offline.
+// Upgrade the pinned pre-guard worker, then reopen the lesson offline.
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 (async () => {
   const root = path.resolve(__dirname, "..");
   const oldFiles = Object.fromEntries(["sw.js", "index.html", "ai-coach.js"].map(file =>
-    [file, execFileSync("git", ["show", "6fe9037:" + file], { cwd: root })]));
+    [file, execFileSync("git", ["show", "06170309d8a80183b75f8cee78d7493dbcea693d:" + file], { cwd: root })]));
   let upgraded = false;
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, "http://localhost").pathname;
@@ -37,8 +37,10 @@ const { chromium } = require("playwright");
     await page.locator('[name="reason"]').fill("落区边界未查清。");
     await page.locator('[name="revise"]').fill("行人离开后重新检查。");
     await page.locator(".coach-run").click();
-    assert.match(await page.locator(".coach-reply").innerText(), /安全优先/, "baseline reproduces unsafe praise");
-    assert.ok(await page.evaluate(async () => !!(await caches.match("./ai-coach.js?v=1"))));
+    const expected = await page.locator(".coach-reply").innerText();
+    assert.match(expected, /先停止抛投/, "baseline offline rule is already safe");
+    assert.equal(await page.locator("[data-ai-cfg]").count(), 1, "baseline still exposes AI settings");
+    assert.ok(await page.evaluate(async () => !!(await caches.match("./ai-coach.js?v=2"))));
     await page.evaluate(async () => (await caches.open("unrelated-test-cache")).put("./other-test", new Response("preserved")));
 
     upgraded = true;
@@ -50,30 +52,48 @@ const { chromium } = require("playwright");
       await (await navigator.serviceWorker.ready).update();
       await changed;
     });
-    assert.ok(await page.evaluate(async () => !!(await caches.match("./ai-coach.js?v=1"))), "old cache remains but cannot be served");
-    assert.ok(await page.evaluate(async () => !!(await caches.match("./ai-coach.js?v=2"))), "upgrade cached fixed coach");
+    assert.ok(await page.evaluate(async () => !!(await caches.match("./ai-coach.js?v=2"))), "old cache remains but cannot be served");
+    assert.ok(await page.evaluate(async () => !!(await caches.match("./ai-coach.js?v=3"))), "upgrade cached fixed coach");
     assert.equal(await page.evaluate(async () => (await (await caches.open("unrelated-test-cache")).match("./other-test")).text()), "preserved");
     await context.setOffline(true);
     const coach = await page.evaluate(async () => {
-      const fixed = await (await fetch("./ai-coach.js?v=2")).text();
-      const oldRejected = await fetch("./ai-coach.js?v=1").then(() => false, () => true);
+      const fixed = await (await fetch("./ai-coach.js?v=3")).text();
+      const oldRejected = await fetch("./ai-coach.js?v=2").then(() => false, () => true);
       return { fixed, oldRejected };
     });
     assert.match(coach.fixed, /先停止抛投/);
+    assert.match(coach.fixed, /safetyReview \|\| !isLiveEnabled/);
     assert.doesNotMatch(coach.fixed, /你已经把步道人流或下游落区核查纳入决定/);
     assert.equal(coach.oldRejected, true);
     await page.close();
     page = await context.newPage();
     await page.goto(base + "#outing/bank");
     assert.equal(await page.locator('[name="decision"]').inputValue(), decision);
+    await page.evaluate(() => localStorage.setItem("alongwater-ai-config-v1", JSON.stringify({
+      provider: "openai", apiKey: "test-only", model: "test", baseUrl: "https://example.invalid/v1"
+    })));
+    await page.evaluate(() => {
+      const fetch = window.fetch;
+      window.providerAttempts = 0;
+      window.fetch = (...args) => {
+        if (new URL(args[0], location.href).origin !== location.origin) {
+          window.providerAttempts++;
+          return Promise.reject(Error("Provider request blocked by test"));
+        }
+        return fetch(...args);
+      };
+    });
+    assert.equal(await page.locator(".coach-mode-pill").innerText(), "安全规则复核");
+    assert.equal(await page.locator("[data-ai-cfg]").count(), 0);
     await page.locator(".coach-run").click();
     const feedback = await page.locator(".coach-reply").innerText();
-    assert.match(feedback, /先停止抛投/);
+    assert.equal(feedback, expected);
     assert.doesNotMatch(feedback, /✓|安全优先|观察扎实/);
     await page.locator('[name="decision"]').fill("先停抛等待行人离开，检查净空和落区，不清楚就收竿。");
     await page.locator(".coach-run").click();
     assert.equal(await page.locator(".coach-reply").innerText(), feedback);
-    console.log("Real browser baseline worker upgrade, offline reopen, cached versions and local notes passed.");
+    assert.equal(await page.evaluate(() => window.providerAttempts), 0, "configured lesson six must not attempt a provider after offline upgrade");
+    console.log("Real browser pinned worker upgrade, offline reopen, configured safety review, cached versions and local notes passed.");
     await context.close();
   } finally {
     await browser?.close();

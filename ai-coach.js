@@ -171,12 +171,13 @@ globalThis.alongwaterAI = (() => {
   function mountSocraticWidget(host, options) {
     const box = document.createElement("div");
     box.className = "coach-box";
-    const live = isLiveEnabled();
+    const safetyReview = options.contextType === "outing-bank";
+    const live = !safetyReview && isLiveEnabled();
     box.innerHTML = `<div class="coach-head">
-        <span class="coach-badge">✦ 沿水活教材教练 <span class="coach-mode-pill${live ? " is-live" : ""}">${live ? "AI 实时模式" : "离线规则引擎"}</span></span>
+        <span class="coach-badge">✦ 沿水活教材教练 <span class="coach-mode-pill${live ? " is-live" : ""}">${safetyReview ? "安全规则复核" : live ? "AI 实时模式" : "离线规则引擎"}</span></span>
         <div class="coach-actions">
           <button type="button" class="coach-run">复核我的判断</button>
-          <button type="button" data-ai-cfg>AI 设置</button>
+          ${safetyReview ? "" : '<button type="button" data-ai-cfg>AI 设置</button>'}
         </div>
       </div>
       <div class="coach-reply" aria-live="polite"></div>`;
@@ -184,7 +185,8 @@ globalThis.alongwaterAI = (() => {
 
     const runBtn = box.querySelector(".coach-run");
     const replyEl = box.querySelector(".coach-reply");
-    box.querySelector("[data-ai-cfg]").onclick = () => openSettingsDialog();
+    const settingsBtn = box.querySelector("[data-ai-cfg]");
+    if (settingsBtn) settingsBtn.onclick = () => openSettingsDialog();
 
     runBtn.onclick = async () => {
       const text = options.getText();
@@ -192,7 +194,7 @@ globalThis.alongwaterAI = (() => {
         replyEl.textContent = "先在上方写下 1–2 句你的观察或决定，再点复核。";
         return;
       }
-      if (!isLiveEnabled()) {
+      if (safetyReview || !isLiveEnabled()) {
         replyEl.textContent = localSocraticReview(options.contextType, text);
         return;
       }
