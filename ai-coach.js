@@ -133,6 +133,9 @@ globalThis.alongwaterAI = (() => {
   function localSocraticReview(contextType, text) {
     const clean = (text || "").trim();
     if (!clean) return "先写下 1–2 句你看到的现场线索或打算，教练才能针对你的想法做复核。";
+    if (contextType === "outing-bank") {
+      return "安全变量：先停止抛投。等待行人离开，并检查身后和抛投路径的净空及下游落区边界；任何条件未确认时，继续等待或收竿。现场情况变化时重新检查。";
+    }
     const points = [];
     const hasEvidence = /(明水|草缘|草边|浅湾|石|坡|流|风|松线|紧线|竿尖|入水|波纹|落点|停顿|下沉|浮|跟饵|跟随|触底|磨|滑|克|g|导环|轮座|线杯|步道|行人|净空|落区)/i.test(clean);
     const hasAbsolute = /(没鱼|没有鱼|一定|肯定|绝对|永远|全塘|不可能|必然|换颜色就行|只看)/.test(clean);
@@ -158,15 +161,6 @@ globalThis.alongwaterAI = (() => {
       points.push("✓ 单变量思路清晰：保持同一套装备与节奏，单独检验一个变化最容易积累可复用的经验。");
     }
 
-    if (contextType === "outing-bank") {
-      const mentionsSafety = /(步道|人|净空|身后|落区|边界|观察|等待|收竿|不抛|安全|撤)/.test(clean);
-      if (mentionsSafety) {
-        points.push("✓ 安全优先：你已经把步道人流或下游落区核查纳入决定——在不确定条件下选择先观察或收竿同样是高水平判断。");
-      } else {
-        points.push("⚠ 漏掉关键安全变量：题中明确提到「上游岸后是步道、有人间歇经过」且「下游落区边界未查清」。请先写明怎样确认净空与落区再决定是否抛竿。");
-      }
-    }
-
     if (clean.length < 10) {
       points.push("提示：记录偏短，补上一句「看到什么新证据会让我改主意」，下次复盘会更有威力。");
     }
@@ -177,12 +171,13 @@ globalThis.alongwaterAI = (() => {
   function mountSocraticWidget(host, options) {
     const box = document.createElement("div");
     box.className = "coach-box";
-    const live = isLiveEnabled();
+    const safetyReview = options.contextType === "outing-bank";
+    const live = !safetyReview && isLiveEnabled();
     box.innerHTML = `<div class="coach-head">
-        <span class="coach-badge">✦ 沿水活教材教练 <span class="coach-mode-pill${live ? " is-live" : ""}">${live ? "AI 实时模式" : "离线规则引擎"}</span></span>
+        <span class="coach-badge">✦ 沿水活教材教练 <span class="coach-mode-pill${live ? " is-live" : ""}">${safetyReview ? "安全规则复核" : live ? "AI 实时模式" : "离线规则引擎"}</span></span>
         <div class="coach-actions">
           <button type="button" class="coach-run">复核我的判断</button>
-          <button type="button" data-ai-cfg>AI 设置</button>
+          ${safetyReview ? "" : '<button type="button" data-ai-cfg>AI 设置</button>'}
         </div>
       </div>
       <div class="coach-reply" aria-live="polite"></div>`;
@@ -190,7 +185,8 @@ globalThis.alongwaterAI = (() => {
 
     const runBtn = box.querySelector(".coach-run");
     const replyEl = box.querySelector(".coach-reply");
-    box.querySelector("[data-ai-cfg]").onclick = () => openSettingsDialog();
+    const settingsBtn = box.querySelector("[data-ai-cfg]");
+    if (settingsBtn) settingsBtn.onclick = () => openSettingsDialog();
 
     runBtn.onclick = async () => {
       const text = options.getText();
@@ -198,7 +194,7 @@ globalThis.alongwaterAI = (() => {
         replyEl.textContent = "先在上方写下 1–2 句你的观察或决定，再点复核。";
         return;
       }
-      if (!isLiveEnabled()) {
+      if (safetyReview || !isLiveEnabled()) {
         replyEl.textContent = localSocraticReview(options.contextType, text);
         return;
       }
